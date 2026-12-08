@@ -1,3 +1,4 @@
+using HealthTracker.Entities.Devices;
 using HealthTracker.Entities.Identity;
 using HealthTracker.Entities.Measurements;
 using HealthTracker.DataExchange.Entities;
@@ -11,16 +12,27 @@ namespace HealthTracker.DataExchange.Extensions
         /// </summary>
         /// <param name="measurement"></param>
         /// <param name="people"></param>
+        /// <param name="devices">Device details indexed by ID when navigation properties are unavailable.</param>
         /// <returns></returns>
-        public static ExportableBloodGlucoseMeasurement ToExportable(this BloodGlucoseMeasurement measurement, IEnumerable<Person> people)
+        public static ExportableBloodGlucoseMeasurement ToExportable(
+            this BloodGlucoseMeasurement measurement,
+            IEnumerable<Person> people,
+            IReadOnlyDictionary<int, MeasurementDevice> devices = null)
         {
             var person = people.First(x => x.Id == measurement.PersonId);
+            var device = measurement.DeviceId is int id
+                ? devices?.GetValueOrDefault(id) ?? measurement.Device
+                : measurement.Device;
             return new ExportableBloodGlucoseMeasurement
             {
                 PersonId = measurement.PersonId,
                 Name = $"{person.FirstNames} {person.Surname}",
                 Date = measurement.Date,
-                Level = measurement.Level
+                Level = measurement.Level,
+                Manufacturer = device?.Manufacturer?.Name,
+                DeviceName = device?.Name,
+                DeviceModel = device?.Model,
+                SerialNumber = device?.SerialNumber
             };
         }
 
@@ -29,16 +41,18 @@ namespace HealthTracker.DataExchange.Extensions
         /// </summary>
         /// <param name="measurements"></param>
         /// <param name="people"></param>
+        /// <param name="devices">Device details indexed by ID when navigation properties are unavailable.</param>
         /// <returns></returns>
         public static IEnumerable<ExportableBloodGlucoseMeasurement> ToExportable(
             this IEnumerable<BloodGlucoseMeasurement> measurements,
-            IEnumerable<Person> people)
+            IEnumerable<Person> people,
+            IReadOnlyDictionary<int, MeasurementDevice> devices = null)
         {
             var exportable = new List<ExportableBloodGlucoseMeasurement>();
 
             foreach (var measurement in measurements)
             {
-                exportable.Add(measurement.ToExportable(people));
+                exportable.Add(measurement.ToExportable(people, devices));
             }
 
             return exportable;

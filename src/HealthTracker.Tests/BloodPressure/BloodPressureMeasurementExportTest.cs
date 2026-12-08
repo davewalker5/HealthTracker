@@ -1,3 +1,6 @@
+using HealthTracker.Entities.Devices;
+using HealthTracker.Enumerations.Enumerations;
+using Microsoft.VisualBasic.FileIO;
 using HealthTracker.Data;
 using HealthTracker.DataExchange.Entities;
 using HealthTracker.DataExchange.Export;
@@ -91,6 +94,7 @@ namespace HealthTracker.Tests.BloodPressure
 
             var records = File.ReadAllLines(_filePath);
             Assert.AreEqual(2, records.Length);
+            Assert.IsTrue(records[1].EndsWith("\"\",\"\",\"\",\"\"", StringComparison.Ordinal));
 
             var exportable = ExportableBloodPressureMeasurement.FromCsv(records[1]);
             Assert.AreEqual(_person.Id, exportable.PersonId);
@@ -105,8 +109,19 @@ namespace HealthTracker.Tests.BloodPressure
         {
             var context = HealthTrackerDbContextFactory.CreateInMemoryDbContext();
             await context.People.AddAsync(_person);
+            var device = new MeasurementDevice
+            {
+                Manufacturer = new Manufacturer { Name = "Acme, Ltd" },
+                Name = "Acme \"Pro\"",
+                DeviceType = MeasurementDeviceType.BloodPressure,
+                Model = "Model A",
+                SerialNumber = "SN-123"
+            };
+            context.MeasurementDevices.Add(device);
+            _measurement.DeviceId = device.Id;
             await context.BloodPressureMeasurements.AddAsync(_measurement);
             await context.SaveChangesAsync();
+            context.ChangeTracker.Clear();
 
             var logger = new Mock<IHealthTrackerLogger>();
             var factory = new HealthTrackerFactory(context, null, logger.Object);
@@ -121,6 +136,15 @@ namespace HealthTracker.Tests.BloodPressure
 
             var records = File.ReadAllLines(_filePath);
             Assert.AreEqual(2, records.Length);
+
+            using var csv = new TextFieldParser(_filePath);
+            csv.SetDelimiters(",");
+            CollectionAssert.AreEqual(
+                new[] { "Manufacturer", "Device Name", "Device Model", "Serial Number" },
+                csv.ReadFields()[^4..]);
+            CollectionAssert.AreEqual(
+                new[] { "Acme, Ltd", "Acme \"Pro\"", "Model A", "SN-123" },
+                csv.ReadFields()[^4..]);
 
             var exportable = ExportableBloodPressureMeasurement.FromCsv(records[1]);
             Assert.AreEqual(_person.Id, exportable.PersonId);

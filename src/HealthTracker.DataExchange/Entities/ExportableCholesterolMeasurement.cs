@@ -23,6 +23,18 @@ namespace HealthTracker.DataExchange.Entities
         [Export("Triglycerides", 7)]
         public decimal Triglycerides { get; set; }
 
+        [Export("Manufacturer", 8)]
+        public string Manufacturer { get; set; }
+
+        [Export("Device Name", 9)]
+        public string DeviceName { get; set; }
+
+        [Export("Device Model", 10)]
+        public string DeviceModel { get; set; }
+
+        [Export("Serial Number", 11)]
+        public string SerialNumber { get; set; }
+
         public static ExportableCholesterolMeasurement FromCsv(string record)
         {
             string[] words = record.Split(["\",\""], StringSplitOptions.None);

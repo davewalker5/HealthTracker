@@ -56,7 +56,10 @@ namespace HealthTracker.DataExchange.Export
         {
             // Convert the collection to "exportable" equivalents with all properties at the same level
             var people = await _factory.People.ListAsync(x => true, 1, int.MaxValue);
-            var exportable = measurements.ToExportable(people);
+            var readings = measurements.ToList();
+            var devices = await MeasurementDeviceExportLookup.LoadAsync(
+                _factory, readings.Any(reading => reading.DeviceId.HasValue && reading.Device?.Manufacturer == null));
+            var exportable = readings.ToExportable(people, devices);
 
             // Configure an exporter to export them
             var exporter = new CsvExporter<ExportableBloodPressureMeasurement>(ExportableEntityBase.TimestampFormat);

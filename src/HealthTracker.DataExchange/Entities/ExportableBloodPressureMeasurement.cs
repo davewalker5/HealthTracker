@@ -19,6 +19,18 @@ namespace HealthTracker.DataExchange.Entities
         [Export("Assessment", 6)]
         public string Assessment { get; set; }
 
+        [Export("Manufacturer", 7)]
+        public string Manufacturer { get; set; }
+
+        [Export("Device Name", 8)]
+        public string DeviceName { get; set; }
+
+        [Export("Device Model", 9)]
+        public string DeviceModel { get; set; }
+
+        [Export("Serial Number", 10)]
+        public string SerialNumber { get; set; }
+
         public static ExportableBloodPressureMeasurement FromCsv(string record)
         {
             string[] words = record.Split(["\",\""], StringSplitOptions.None);

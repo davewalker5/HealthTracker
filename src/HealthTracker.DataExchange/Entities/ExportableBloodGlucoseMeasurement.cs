@@ -12,6 +12,18 @@ namespace HealthTracker.DataExchange.Entities
         [Export("Level", 4)]
         public decimal Level { get; set; }
 
+        [Export("Manufacturer", 5)]
+        public string Manufacturer { get; set; }
+
+        [Export("Device Name", 6)]
+        public string DeviceName { get; set; }
+
+        [Export("Device Model", 7)]
+        public string DeviceModel { get; set; }
+
+        [Export("Serial Number", 8)]
+        public string SerialNumber { get; set; }
+
         public static ExportableBloodGlucoseMeasurement FromCsv(string record)
         {
             string[] words = record.Split(["\",\""], StringSplitOptions.None);
