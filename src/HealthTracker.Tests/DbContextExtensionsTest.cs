@@ -25,6 +25,16 @@ namespace HealthTracker.Tests
             Assert.AreSame(context.Manufacturers, context.GetDbSet<Manufacturer>());
         }
 
+        /// <summary>
+        /// Verifies that the measurement device set can be resolved by entity type.
+        /// </summary>
+        [TestMethod]
+        public void CanGetDbSetForMeasurementDeviceTest()
+        {
+            using var context = HealthTrackerDbContextFactory.CreateInMemoryDbContext();
+            Assert.AreSame(context.MeasurementDevices, context.GetDbSet<MeasurementDevice>());
+        }
+
         [TestMethod]
         [ExpectedException(typeof(InvalidOperationException))]
         public void CannotGetDbSetForInvalidEntityTest()

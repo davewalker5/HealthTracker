@@ -37,6 +37,44 @@ namespace HealthTracker.Data.Migrations
                     b.ToTable("MANUFACTURERS", (string)null);
                 });
 
+            modelBuilder.Entity("HealthTracker.Entities.Devices.MeasurementDevice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
+
+                    b.Property<int>("DeviceType")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("device_type");
+
+                    b.Property<int>("ManufacturerId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("manufacturer_Id");
+
+                    b.Property<string>("Model")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("model");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("name");
+
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("serial_number");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ManufacturerId");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("MEASUREMENT_DEVICES", (string)null);
+                });
+
             modelBuilder.Entity("HealthTracker.Entities.Food.Beverage", b =>
                 {
                     b.Property<int>("Id")
@@ -846,6 +884,17 @@ namespace HealthTracker.Data.Migrations
                     b.HasIndex("PersonId");
 
                     b.ToTable("PERSON_MEDICATION", (string)null);
+                });
+
+            modelBuilder.Entity("HealthTracker.Entities.Devices.MeasurementDevice", b =>
+                {
+                    b.HasOne("HealthTracker.Entities.Devices.Manufacturer", "Manufacturer")
+                        .WithMany()
+                        .HasForeignKey("ManufacturerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Manufacturer");
                 });
 
             modelBuilder.Entity("HealthTracker.Entities.Food.BeverageConsumptionMeasurement", b =>

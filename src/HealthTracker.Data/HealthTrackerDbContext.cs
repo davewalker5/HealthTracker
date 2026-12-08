@@ -39,6 +39,7 @@ namespace HealthTracker.Data
         public virtual DbSet<MealFoodItem> MealFoodItems { get; set; }
         public virtual DbSet<PlannedMeal> PlannedMeals { get; set; }
         public virtual DbSet<Manufacturer> Manufacturers { get; set; }
+        public virtual DbSet<MeasurementDevice> MeasurementDevices { get; set; }
 
 
         public HealthTrackerDbContext(DbContextOptions<HealthTrackerDbContext> options) : base(options)
@@ -302,6 +303,24 @@ namespace HealthTracker.Data
                 entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
                 entity.Property(e => e.Name).IsRequired().HasColumnName("name").HasColumnType("TEXT");
                 entity.HasIndex(e => e.Name).IsUnique();
+            });
+
+            modelBuilder.Entity<MeasurementDevice>(entity =>
+            {
+                entity.ToTable("MEASUREMENT_DEVICES");
+                entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
+                entity.Property(e => e.ManufacturerId).IsRequired().HasColumnName("manufacturer_Id");
+                entity.Property(e => e.DeviceType).IsRequired().HasColumnName("device_type");
+                entity.Property(e => e.Name).IsRequired().HasColumnName("name").HasColumnType("TEXT");
+                entity.Property(e => e.Model).HasColumnName("model").HasColumnType("TEXT");
+                entity.Property(e => e.SerialNumber).HasColumnName("serial_number").HasColumnType("TEXT");
+                entity.HasIndex(e => e.Name).IsUnique();
+
+                entity.HasOne(e => e.Manufacturer)
+                    .WithMany()
+                    .HasForeignKey(e => e.ManufacturerId)
+                    .IsRequired()
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<FoodSource>(entity =>
