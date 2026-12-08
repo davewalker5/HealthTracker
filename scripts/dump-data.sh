@@ -19,4 +19,4 @@ for arg in "$@"; do
 done
 
 # Dump the data
-python dump_table_data.py "${options[@]}"
+python dump-table-data.py "${options[@]}"

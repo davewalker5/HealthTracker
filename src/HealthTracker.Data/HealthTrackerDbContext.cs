@@ -1,3 +1,4 @@
+using HealthTracker.Entities.Devices;
 using HealthTracker.Entities.Identity;
 using HealthTracker.Entities.Food;
 using HealthTracker.Entities.Measurements;
@@ -37,6 +38,7 @@ namespace HealthTracker.Data
         public virtual DbSet<MealConsumptionMeasurement> MealConsumptionMeasurements { get; set; }
         public virtual DbSet<MealFoodItem> MealFoodItems { get; set; }
         public virtual DbSet<PlannedMeal> PlannedMeals { get; set; }
+        public virtual DbSet<Manufacturer> Manufacturers { get; set; }
 
 
         public HealthTrackerDbContext(DbContextOptions<HealthTrackerDbContext> options) : base(options)
@@ -292,6 +294,14 @@ namespace HealthTracker.Data
                 entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
                 entity.Property(e => e.Name).IsRequired().HasColumnName("name");
                 entity.Property(e => e.Volume).IsRequired().HasColumnName("volume");
+            });
+
+            modelBuilder.Entity<Manufacturer>(entity =>
+            {
+                entity.ToTable("MANUFACTURERS");
+                entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
+                entity.Property(e => e.Name).IsRequired().HasColumnName("name").HasColumnType("TEXT");
+                entity.HasIndex(e => e.Name).IsUnique();
             });
 
             modelBuilder.Entity<FoodSource>(entity =>
