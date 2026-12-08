@@ -1,0 +1,95 @@
+@using HealthTracker.Entities.Devices
+@model ListViewModelBase<Manufacturer>
+
+@{
+    ViewData["Title"] = "Manufacturers";
+}
+
+<div class="container-fluid">
+    <h1 class="h5 text-center font-weight-bold">Manufacturers</h1>
+
+    @if (TempData["ManufacturerMessage"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+    @if (TempData["ManufacturerError"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    @if (Model.HasNoMatchingResults)
+    {
+        <p>No manufacturers on this page.</p>
+    }
+    else
+    {
+        <table class="table">
+            <colgroup>
+                <col />
+                <col span="2" style="width: 1%" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col"><span class="sr-only">Edit</span></th>
+                    <th scope="col"><span class="sr-only">Delete</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var manufacturer in Model.Entities)
+                {
+                    <tr>
+                        <td class="align-middle">@manufacturer.Name</td>
+                        <td class="align-middle text-right text-nowrap px-1">
+                            <a class="btn btn-lg" asp-action="Edit" asp-route-id="@manufacturer.Id" aria-label="Edit @manufacturer.Name">
+                                <i class="fas fa-edit" aria-hidden="true"></i>
+                            </a>
+                        </td>
+                        <td class="align-middle text-right text-nowrap px-1">
+                            <form asp-action="Delete" method="post" class="manufacturer-delete-form">
+                                <input type="hidden" name="id" value="@manufacturer.Id" />
+                                <button type="submit" class="btn btn-lg" aria-label="Delete @manufacturer.Name">
+                                    <i class="fas fa-trash" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <hr />
+    <div class="text-right">
+        @if (Model.PreviousEnabled)
+        {
+            <a class="btn btn-secondary" asp-action="Index" asp-route-pageNumber="@(Model.PageNumber - 1)">Previous</a>
+        }
+        else
+        {
+            <button type="button" class="btn btn-secondary" disabled>Previous</button>
+        }
+        @if (Model.NextEnabled)
+        {
+            <a class="btn btn-primary" asp-action="Index" asp-route-pageNumber="@(Model.PageNumber + 1)">Next</a>
+        }
+        else
+        {
+            <button type="button" class="btn btn-primary" disabled>Next</button>
+        }
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="0">Add</a>
+    </div>
+</div>
+
+<script>
+    $(".manufacturer-delete-form").on("submit", function (event) {
+        event.preventDefault();
+        const form = this;
+        $.confirm({
+            text: "Delete this manufacturer?",
+            confirm: function () { form.submit(); },
+            confirmButton: "Yes",
+            cancelButton: "No"
+        });
+    });
+</script>

@@ -1,3 +1,4 @@
+using HealthTracker.Entities.Devices;
 using HealthTracker.Entities.Identity;
 using HealthTracker.Entities.Food;
 using HealthTracker.Entities.Measurements;
@@ -37,6 +38,8 @@ namespace HealthTracker.Data
         public virtual DbSet<MealConsumptionMeasurement> MealConsumptionMeasurements { get; set; }
         public virtual DbSet<MealFoodItem> MealFoodItems { get; set; }
         public virtual DbSet<PlannedMeal> PlannedMeals { get; set; }
+        public virtual DbSet<Manufacturer> Manufacturers { get; set; }
+        public virtual DbSet<MeasurementDevice> MeasurementDevices { get; set; }
 
 
         public HealthTrackerDbContext(DbContextOptions<HealthTrackerDbContext> options) : base(options)
@@ -100,6 +103,13 @@ namespace HealthTracker.Data
                 entity.Property(e => e.Systolic).IsRequired().HasColumnName("systolic");
                 entity.Property(e => e.Diastolic).IsRequired().HasColumnName("diastolic");
 
+                entity.Property(e => e.DeviceId).HasColumnName("device_id");
+
+                entity.HasOne(e => e.Device)
+                    .WithMany()
+                    .HasForeignKey(e => e.DeviceId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 modelBuilder.Entity<BloodPressureMeasurement>()
                     .HasOne<Person>()
                     .WithMany()
@@ -117,6 +127,13 @@ namespace HealthTracker.Data
                 entity.Property(e => e.HDL).IsRequired().HasColumnName("hdl");
                 entity.Property(e => e.LDL).IsRequired().HasColumnName("ldl");
                 entity.Property(e => e.Triglycerides).IsRequired().HasColumnName("triglycerides");
+
+                entity.Property(e => e.DeviceId).HasColumnName("device_id");
+
+                entity.HasOne(e => e.Device)
+                    .WithMany()
+                    .HasForeignKey(e => e.DeviceId)
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 modelBuilder.Entity<CholesterolMeasurement>()
                     .HasOne<Person>()
@@ -234,6 +251,13 @@ namespace HealthTracker.Data
                 entity.Property(e => e.Date).IsRequired().HasColumnName("date").HasColumnType("DATETIME");
                 entity.Property(e => e.Level).HasColumnName("level");
 
+                entity.Property(e => e.DeviceId).HasColumnName("device_id");
+
+                entity.HasOne(e => e.Device)
+                    .WithMany()
+                    .HasForeignKey(e => e.DeviceId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 modelBuilder.Entity<BloodGlucoseMeasurement>()
                     .HasOne<Person>()
                     .WithMany()
@@ -292,6 +316,32 @@ namespace HealthTracker.Data
                 entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
                 entity.Property(e => e.Name).IsRequired().HasColumnName("name");
                 entity.Property(e => e.Volume).IsRequired().HasColumnName("volume");
+            });
+
+            modelBuilder.Entity<Manufacturer>(entity =>
+            {
+                entity.ToTable("MANUFACTURERS");
+                entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
+                entity.Property(e => e.Name).IsRequired().HasColumnName("name").HasColumnType("TEXT");
+                entity.HasIndex(e => e.Name).IsUnique();
+            });
+
+            modelBuilder.Entity<MeasurementDevice>(entity =>
+            {
+                entity.ToTable("MEASUREMENT_DEVICES");
+                entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
+                entity.Property(e => e.ManufacturerId).IsRequired().HasColumnName("manufacturer_Id");
+                entity.Property(e => e.DeviceType).IsRequired().HasColumnName("device_type");
+                entity.Property(e => e.Name).IsRequired().HasColumnName("name").HasColumnType("TEXT");
+                entity.Property(e => e.Model).HasColumnName("model").HasColumnType("TEXT");
+                entity.Property(e => e.SerialNumber).HasColumnName("serial_number").HasColumnType("TEXT");
+                entity.HasIndex(e => e.Name).IsUnique();
+
+                entity.HasOne(e => e.Manufacturer)
+                    .WithMany()
+                    .HasForeignKey(e => e.ManufacturerId)
+                    .IsRequired()
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<FoodSource>(entity =>

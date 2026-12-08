@@ -2,7 +2,7 @@ using HealthTracker.Entities.Measurements;
 
 namespace HealthTracker.Client.Interfaces
 {
-    public interface ICholesterolMeasurementClient : IMeasurementImporterExporter
+    public interface ICholesterolMeasurementClient : IDateBasedEntityRetriever<CholesterolMeasurement>, IMeasurementImporterExporter
     {
         Task<CholesterolMeasurement> AddAsync(
             int personId,
@@ -11,6 +11,15 @@ namespace HealthTracker.Client.Interfaces
             decimal hdl,
             decimal ldl,
             decimal triglycerides);
+
+        Task<CholesterolMeasurement> AddAsync(
+            int personId,
+            DateTime? date,
+            decimal total,
+            decimal hdl,
+            decimal ldl,
+            decimal triglycerides,
+            int? deviceId);
 
         Task DeleteAsync(int id);
 
@@ -24,5 +33,15 @@ namespace HealthTracker.Client.Interfaces
             decimal hdl,
             decimal ldl,
             decimal triglycerides);
+
+        Task<CholesterolMeasurement> UpdateAsync(
+            int id,
+            int personId,
+            DateTime? date,
+            decimal total,
+            decimal hdl,
+            decimal ldl,
+            decimal triglycerides,
+            int? deviceId);
     }
 }

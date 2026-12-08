@@ -1,4 +1,5 @@
 using HealthTracker.Data;
+using HealthTracker.Entities.Devices;
 using HealthTracker.Entities.Exceptions;
 using HealthTracker.Enumerations.Enumerations;
 using HealthTracker.Entities.Interfaces;
@@ -52,6 +53,32 @@ namespace HealthTracker.Tests.BloodGlucose
             Assert.AreEqual(_personId, measurements.First().PersonId);
             Assert.AreEqual(_UpdatedMeasurementDate, measurements.First().Date);
             Assert.AreEqual(_updatedLevel, measurements.First().Level);
+        }
+
+        /// <summary>Verifies that device links can be set, preserved, and removed.</summary>
+        [TestMethod]
+        public async Task UpdatesOptionalDeviceLinkAsync()
+        {
+            var manufacturer = await _factory.Manufacturers.AddAsync("Test Manufacturer");
+            var device = await _factory.MeasurementDevices.AddAsync(new MeasurementDevice
+            {
+                Name = "Test Glucose Meter",
+                ManufacturerId = manufacturer.Id,
+                DeviceType = MeasurementDeviceType.Glucose
+            });
+            var manager = _factory.BloodGlucoseMeasurements;
+
+            var added = await manager.AddAsync(_personId, _measurementDate, _level, device.Id);
+            Assert.AreEqual(device.Id, added.DeviceId);
+            var linked = await manager.UpdateAsync(_measurementId, _personId, _measurementDate, _level, device.Id);
+            Assert.AreEqual(device.Id, linked.DeviceId);
+            var preserved = await manager.UpdateAsync(_measurementId, _personId, _UpdatedMeasurementDate, _updatedLevel);
+            Assert.AreEqual(device.Id, preserved.DeviceId);
+            await manager.UpdateAsync(_measurementId, _personId, _UpdatedMeasurementDate, _updatedLevel, null);
+
+            _factory.Context.ChangeTracker.Clear();
+            var readings = await manager.ListAsync(reading => reading.Id == _measurementId, 1, 1);
+            Assert.IsNull(readings.Single().DeviceId);
         }
 
         [TestMethod]

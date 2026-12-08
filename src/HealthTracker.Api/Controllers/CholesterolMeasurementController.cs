@@ -1,3 +1,5 @@
+using HealthTracker.Api.Entities;
+using HealthTracker.Enumerations.Enumerations;
 using HealthTracker.Entities.Interfaces;
 using HealthTracker.Entities.Measurements;
 using Microsoft.AspNetCore.Authorization;
@@ -67,13 +69,19 @@ namespace HealthTracker.Api.Controllers
         [Route("")]
         public async Task<ActionResult<CholesterolMeasurement>> AddCholesterolMeasurementAsync([FromBody] CholesterolMeasurement template)
         {
+            if (!await IsCholesterolDeviceAsync(template.DeviceId))
+            {
+                return BadRequest(new { message = "Select a registered cholesterol measurement device." });
+            }
+
             var measurement = await _factory.CholesterolMeasurements.AddAsync(
                 template.PersonId,
                 template.Date,
                 template.Total,
                 template.HDL,
                 template.LDL,
-                template.Triglycerides
+                template.Triglycerides,
+                template.DeviceId
             );
             return measurement;
         }
@@ -85,19 +93,33 @@ namespace HealthTracker.Api.Controllers
         /// <returns></returns>
         [HttpPut]
         [Route("")]
-        public async Task<ActionResult<CholesterolMeasurement>> UpdatePersonAsync([FromBody] CholesterolMeasurement template)
+        public async Task<ActionResult<CholesterolMeasurement>> UpdatePersonAsync([FromBody] CholesterolMeasurementUpdate template)
         {
-            var measurement = await _factory.CholesterolMeasurements.UpdateAsync(
-                template.Id, 
-                template.PersonId,
-                template.Date,
-                template.Total,
-                template.HDL,
-                template.LDL,
-                template.Triglycerides
-            );
+            if (template.DeviceIdSpecified && !await IsCholesterolDeviceAsync(template.DeviceId))
+            {
+                return BadRequest(new { message = "Select a registered cholesterol measurement device." });
+            }
+
+            var measurement = template.DeviceIdSpecified
+                ? await _factory.CholesterolMeasurements.UpdateAsync(
+                    template.Id, template.PersonId, template.Date, template.Total, template.HDL, template.LDL, template.Triglycerides, template.DeviceId)
+                : await _factory.CholesterolMeasurements.UpdateAsync(
+                    template.Id, template.PersonId, template.Date, template.Total, template.HDL, template.LDL, template.Triglycerides);
+
+            if (measurement == null)
+            {
+                return NotFound(new { message = $"Blood pressure measurement with ID {template.Id} does not exist." });
+            }
+
             return measurement;
         }
+
+        /// <summary>Checks that the optional device is registered as a cholesterol device.</summary>
+        /// <param name="deviceId">The optional device ID.</param>
+        /// <returns>Whether the device selection is valid.</returns>
+        private async Task<bool> IsCholesterolDeviceAsync(int? deviceId)
+            => deviceId == null ||
+               (await _factory.MeasurementDevices.GetAsync(deviceId.Value))?.DeviceType == MeasurementDeviceType.Cholesterol;
 
         /// <summary>
         /// Delete a cholesterol measurement

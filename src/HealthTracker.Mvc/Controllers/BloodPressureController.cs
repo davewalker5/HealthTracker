@@ -1,21 +1,26 @@
 using HealthTracker.Client.Interfaces;
 using HealthTracker.Configuration.Interfaces;
 using HealthTracker.Entities.Measurements;
+using HealthTracker.Entities.Exceptions;
 using HealthTracker.Mvc.Entities;
 using HealthTracker.Mvc.Interfaces;
 using HealthTracker.Mvc.Models;
 using HealthTracker.Enumerations.Enumerations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace HealthTracker.Mvc.Controllers
 {
     [Authorize]
     public class BloodPressureController : FilteredControllerBase<IBloodPressureMeasurementClient, BloodPressureListViewModel, BloodPressureMeasurement>
     {
+        private readonly IMeasurementDeviceClient _deviceClient;
+
         public BloodPressureController(
             IPersonClient personClient,
             IBloodPressureMeasurementClient measurementClient,
+            IMeasurementDeviceClient deviceClient,
             IHealthTrackerApplicationSettings settings,
             IFilterGenerator filterGenerator,
             IViewModelBuilder builder,
@@ -23,6 +28,7 @@ namespace HealthTracker.Mvc.Controllers
             ILogger<BloodPressureController> logger)
             : base(personClient, measurementClient, settings, filterGenerator, builder, renderer, logger)
         {
+            _deviceClient = deviceClient;
         }
 
         /// <summary>
@@ -132,6 +138,7 @@ namespace HealthTracker.Mvc.Controllers
             var model = new AddBloodPressureViewModel();
             model.CreateMeasurement(personId);
             await SetFilterDetails(model, personId, start, end);
+            await PopulateDevicesAsync(model);
             return View(model);
         }
 
@@ -160,7 +167,18 @@ namespace HealthTracker.Mvc.Controllers
 
                 // Add the measurement
                 _logger.LogDebug($"Adding blood pressure measurement: Person = {personName}, Timestamp = {timestamp}, Blood Pressure = {model.Measurement.Systolic}/{model.Measurement.Diastolic}");
-                var measurement = await _measurementClient.AddAsync(personId, timestamp, model.Measurement.Systolic, model.Measurement.Diastolic);
+                BloodPressureMeasurement measurement;
+                try
+                {
+                    measurement = await _measurementClient.AddAsync(
+                        personId, timestamp, model.Measurement.Systolic, model.Measurement.Diastolic, model.Measurement.DeviceId);
+                }
+                catch (HealthTrackerApiRequestException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                    await PopulateDevicesAsync(model);
+                    return View(model);
+                }
 
                 // Return the measurement list view containing only the new measurement and a confirmation message
                 var message = $"Blood pressure measurement of {model.Measurement.Systolic}/{model.Measurement.Diastolic} for {personName} added successfully";
@@ -179,6 +197,7 @@ namespace HealthTracker.Mvc.Controllers
                 LogModelState();
             }
 
+            await PopulateDevicesAsync(model);
             return View(model);
         }
 
@@ -201,6 +220,7 @@ namespace HealthTracker.Mvc.Controllers
             var model = new EditBloodPressureViewModel();
             model.SetMeasurement(measurement);
             await SetFilterDetails(model, measurement.PersonId, start, end);
+            await PopulateDevicesAsync(model);
             return View(model);
         }
 
@@ -213,8 +233,6 @@ namespace HealthTracker.Mvc.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(EditBloodPressureViewModel model)
         {
-            IActionResult result;
-
             if (model.Action == ControllerActions.ActionCancel)
             {
                 return RedirectToAction("Index", new { personId = model.Measurement.PersonId, start = model.From, end = model.To });
@@ -227,12 +245,22 @@ namespace HealthTracker.Mvc.Controllers
 
                 // Update the measurement
                 _logger.LogDebug($"Updating blood pressure measurement: ID = {model.Measurement.Id}, Person ID = {model.Measurement.PersonId}, Timestamp = {timestamp}, BloodPressure = {model.Measurement.Systolic}/{model.Measurement.Diastolic}");
-                await _measurementClient.UpdateAsync(
-                    model.Measurement.Id,
-                    model.Measurement.PersonId,
-                    timestamp,
-                    model.Measurement.Systolic,
-                    model.Measurement.Diastolic);
+                try
+                {
+                    await _measurementClient.UpdateAsync(
+                        model.Measurement.Id,
+                        model.Measurement.PersonId,
+                        timestamp,
+                        model.Measurement.Systolic,
+                        model.Measurement.Diastolic,
+                        model.Measurement.DeviceId);
+                }
+                catch (HealthTrackerApiRequestException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                    await PopulateDevicesAsync(model);
+                    return View(model);
+                }
 
                 // Return the measurement list view containing only the updated measurement and a confirmation message
                 var listModel = await CreateListViewModel(
@@ -248,10 +276,18 @@ namespace HealthTracker.Mvc.Controllers
             else
             {
                 LogModelState();
-                result = View(model);
             }
 
-            return result;
+            await PopulateDevicesAsync(model);
+            return View(model);
+        }
+
+        /// <summary>Loads the blood pressure devices available in the measurement editor.</summary>
+        /// <param name="model">The editor model.</param>
+        private async Task PopulateDevicesAsync(BloodPressureViewModel model)
+        {
+            var devices = await _deviceClient.ListAsync(1, int.MaxValue, deviceType: MeasurementDeviceType.BloodPressure);
+            model.Devices = devices.Select(device => new SelectListItem(device.Name, device.Id.ToString()));
         }
 
         /// <summary>

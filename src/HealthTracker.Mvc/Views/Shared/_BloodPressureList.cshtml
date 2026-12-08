@@ -9,6 +9,7 @@
         <th>Time</th>
         <th>Reading</th>
         <th>Assessment</th>
+        <th>Device</th>
         @if (Model.Editable)
         {
             <th />
@@ -23,6 +24,7 @@
             <td valign="center">@measurement.Date.ToString("HH:mm")</td>
             <td valign="center"><span>@measurement.Systolic</span>/<span>@measurement.Diastolic</span></td>
             <td valign="center">@measurement.Assessment</td>
+            <td valign="center">@(measurement.Device?.Name)</td>
             @if (Model.Editable)
             {
                 <td valign="center">

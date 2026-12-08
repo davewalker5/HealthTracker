@@ -31,13 +31,13 @@ namespace HealthTracker.Api.Services
         protected override async Task ProcessWorkItemAsync(BloodPressureMeasurementImportWorkItem item, IHealthTrackerFactory factory)
         {
             MessageLogger.LogInformation("Blood pressure measurement import started");
-            var records = item.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            var records = item.Content.Split('\n');
 
-            var count = records.Length - 1;
+            var count = records.Count(record => !string.IsNullOrWhiteSpace(record)) - 1;
             if (count > 0)
             {
                 var messageEnding = (count > 1) ? "s" : "";
-                MessageLogger.LogInformation($"Importing {records.Count() - 1} measurement{messageEnding}");
+                MessageLogger.LogInformation($"Importing {count} measurement{messageEnding}");
                 var importer = new BloodPressureMeasurementImporter(factory, ExportableBloodPressureMeasurement.CsvRecordPattern);
                 await importer.ImportAsync(records);
             }

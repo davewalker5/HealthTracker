@@ -1,3 +1,4 @@
+using HealthTracker.Entities.Devices;
 ﻿using HealthTracker.Data;
 using HealthTracker.Entities.Exceptions;
 using HealthTracker.Enumerations.Enumerations;
@@ -57,6 +58,32 @@ namespace HealthTracker.Tests.BloodPressure
             Assert.AreEqual(UpdatedMeasurementDate, measurements.First().Date);
             Assert.AreEqual(UpdatedSystolic, measurements.First().Systolic);
             Assert.AreEqual(UpdatedDiastolic, measurements.First().Diastolic);
+        }
+
+        /// <summary>Verifies that device links can be set, preserved, and removed.</summary>
+        [TestMethod]
+        public async Task UpdatesOptionalDeviceLinkAsync()
+        {
+            var manufacturer = await _factory.Manufacturers.AddAsync("Test Manufacturer");
+            var device = await _factory.MeasurementDevices.AddAsync(new MeasurementDevice
+            {
+                Name = "Test Pressure Monitor",
+                ManufacturerId = manufacturer.Id,
+                DeviceType = MeasurementDeviceType.BloodPressure
+            });
+            var manager = _factory.BloodPressureMeasurements;
+
+            var added = await manager.AddAsync(_personId, MeasurementDate, Systolic, Diastolic, device.Id);
+            Assert.AreEqual(device.Id, added.DeviceId);
+            var linked = await manager.UpdateAsync(_measurementId, _personId, MeasurementDate, Systolic, Diastolic, device.Id);
+            Assert.AreEqual(device.Id, linked.DeviceId);
+            var preserved = await manager.UpdateAsync(_measurementId, _personId, UpdatedMeasurementDate, UpdatedSystolic, UpdatedDiastolic);
+            Assert.AreEqual(device.Id, preserved.DeviceId);
+            await manager.UpdateAsync(_measurementId, _personId, UpdatedMeasurementDate, UpdatedSystolic, UpdatedDiastolic, null);
+
+            _factory.Context.ChangeTracker.Clear();
+            var readings = await manager.ListAsync(reading => reading.Id == _measurementId, 1, 1);
+            Assert.IsNull(readings.Single().DeviceId);
         }
 
         [TestMethod]

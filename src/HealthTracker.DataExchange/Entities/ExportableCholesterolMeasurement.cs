@@ -7,9 +7,9 @@ using DocumentFormat.OpenXml.InkML;
 namespace HealthTracker.DataExchange.Entities
 {
     [ExcludeFromCodeCoverage]
-    public class ExportableCholesterolMeasurement : ExportableMeasurementBase
+    public class ExportableCholesterolMeasurement : ExportableDeviceMeasurement
     {
-        public const string CsvRecordPattern = @"^""[0-9]+"","".*"",""[0-9]+-[A-Za-z]+-[0-9]+ [0-9]+:[0-9]+:[0-9]+"",""[0-9.]+"",""[0-9.]+"",""[0-9.]+"",""[0-9.]+"".?$";
+        public const string CsvRecordPattern = @"^""[0-9]+""," + QuotedCsvField + @",""[0-9]+-[A-Za-z]+-[0-9]+ [0-9]+:[0-9]+:[0-9]+"",""[0-9.]+"",""[0-9.]+"",""[0-9.]+"",""[0-9.]+""" + OptionalDeviceFields;
 
         [Export("Total", 4)]
         public decimal Total { get; set; }
@@ -25,17 +25,19 @@ namespace HealthTracker.DataExchange.Entities
 
         public static ExportableCholesterolMeasurement FromCsv(string record)
         {
-            string[] words = record.Split(["\",\""], StringSplitOptions.None);
-            return new ExportableCholesterolMeasurement
+            var fields = ReadFields(record);
+            var measurement = new ExportableCholesterolMeasurement
             {
-                PersonId = int.Parse(words[0].Replace("\"", "").Trim()),
-                Name = words[1].Replace("\"", "").Trim(),
-                Date = DateTime.ParseExact(words[2].Replace("\"", "").Trim(), TimestampFormat, CultureInfo.CurrentCulture),
-                Total = decimal.Parse(words[3].Replace("\"", "").Trim()),
-                HDL = decimal.Parse(words[4].Replace("\"", "").Trim()),
-                LDL = decimal.Parse(words[5].Replace("\"", "").Trim()),
-                Triglycerides = decimal.Parse(words[6].Replace("\"", "").Trim())
+                PersonId = int.Parse(fields[0].Trim()),
+                Name = fields[1].Trim(),
+                Date = DateTime.ParseExact(fields[2].Trim(), TimestampFormat, CultureInfo.CurrentCulture),
+                Total = decimal.Parse(fields[3].Trim()),
+                HDL = decimal.Parse(fields[4].Trim()),
+                LDL = decimal.Parse(fields[5].Trim()),
+                Triglycerides = decimal.Parse(fields[6].Trim())
             };
+            measurement.ReadDeviceFields(fields, 7);
+            return measurement;
         }
     }
 }

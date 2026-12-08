@@ -7,6 +7,7 @@
         <th>Date</th>
         <th>Time</th>
         <th>Level</th>
+        <th>Device</th>
         @if (Model.Editable)
         {
             <th />
@@ -20,6 +21,7 @@
             <td valign="center">@measurement.Date.ToString("dd-MMM-yyyy")</td>
             <td valign="center">@measurement.Date.ToString("HH:mm")</td>
             <td valign="center">@measurement.Level</td>
+            <td valign="center">@(measurement.Device?.Name)</td>
             @if (Model.Editable)
             {
                 <td valign="center">

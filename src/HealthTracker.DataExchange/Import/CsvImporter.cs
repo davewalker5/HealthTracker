@@ -26,7 +26,7 @@ namespace HealthTracker.DataExchange.Import
         /// <param name="records"></param>
         /// <returns></returns>
         /// <exception cref="InvalidRecordFormatException"></exception>
-        public async Task ImportAsync(IEnumerable<string> records)
+        public virtual async Task ImportAsync(IEnumerable<string> records)
         {
             // Perform pre-import preparation
             await Prepare();

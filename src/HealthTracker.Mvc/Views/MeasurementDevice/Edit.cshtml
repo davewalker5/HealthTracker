@@ -1,0 +1,62 @@
+@using HealthTracker.Enumerations.Enumerations
+@model MeasurementDeviceEditViewModel
+
+@{
+    var title = Model.Id == 0 ? "Add Measurement Device" : "Edit Measurement Device";
+    ViewData["Title"] = title;
+}
+
+<div class="container-fluid">
+    <h1 class="h5 font-weight-bold">@title</h1>
+    <hr />
+
+    <form asp-action="Edit" method="post">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+        <div class="form-group row">
+            <label asp-for="Name" class="col-sm-3 col-form-label font-weight-bold"></label>
+            <div class="col-sm-9">
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label asp-for="ManufacturerId" class="col-sm-3 col-form-label font-weight-bold"></label>
+            <div class="col-sm-9">
+                <select asp-for="ManufacturerId" asp-items="Model.Manufacturers" class="form-control">
+                    <option value="">Select a manufacturer</option>
+                </select>
+                <span asp-validation-for="ManufacturerId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label asp-for="DeviceType" class="col-sm-3 col-form-label font-weight-bold"></label>
+            <div class="col-sm-9">
+                <select asp-for="DeviceType" asp-items="Html.GetEnumSelectList<MeasurementDeviceType>()" class="form-control">
+                    <option value="">Select a device type</option>
+                </select>
+                <span asp-validation-for="DeviceType" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label asp-for="Model" class="col-sm-3 col-form-label font-weight-bold"></label>
+            <div class="col-sm-9">
+                <input asp-for="Model" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label asp-for="SerialNumber" class="col-sm-3 col-form-label font-weight-bold"></label>
+            <div class="col-sm-9">
+                <input asp-for="SerialNumber" class="form-control" />
+            </div>
+        </div>
+
+        <a class="btn btn-secondary mr-2" asp-action="Index">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+</div>

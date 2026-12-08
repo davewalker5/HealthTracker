@@ -4,9 +4,9 @@ using HealthTracker.DataExchange.Interfaces;
 
 namespace HealthTracker.DataExchange.Import
 {
-    public sealed class CholesterolMeasurementImporter : MeasurementImporter<ExportableCholesterolMeasurement>, ICholesterolMeasurementImporter
+    public sealed class CholesterolMeasurementImporter : DeviceMeasurementImporter<ExportableCholesterolMeasurement>, ICholesterolMeasurementImporter
     {
-        public CholesterolMeasurementImporter(IHealthTrackerFactory factory, string format) : base (factory, format, true) {}
+        public CholesterolMeasurementImporter(IHealthTrackerFactory factory, string format) : base (factory, format) {}
 
         /// <summary>
         /// Inflate a record to an object
@@ -17,13 +17,6 @@ namespace HealthTracker.DataExchange.Import
             => ExportableCholesterolMeasurement.FromCsv(record);
 
         /// <summary>
-        /// Prepare for import
-        /// </summary>
-        /// <returns></returns>
-        protected override async Task Prepare()
-            => await base.Prepare();
-
-        /// <summary>
         /// Validate an inflated record
         /// </summary>
         /// <param name="measurement"></param>
@@ -32,6 +25,7 @@ namespace HealthTracker.DataExchange.Import
         protected override void Validate(ExportableCholesterolMeasurement measurement, int recordCount)
         {
             ValidateCommonFields(measurement, recordCount);
+            ValidateDevice(measurement, recordCount);
             ValidateField<decimal>(x => x > 0, measurement.Total, "Total", recordCount);
             ValidateField<decimal>(x => x > 0, measurement.HDL, "HDL", recordCount);
             ValidateField<decimal>(x => x > 0, measurement.LDL, "LDL", recordCount);
@@ -50,6 +44,7 @@ namespace HealthTracker.DataExchange.Import
                 measurement.Total,
                 measurement.HDL,
                 measurement.LDL,
-                measurement.Triglycerides);
+                measurement.Triglycerides,
+                GetDeviceId(measurement));
     }
 }

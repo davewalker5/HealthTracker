@@ -1,3 +1,4 @@
+using HealthTracker.Entities.Devices;
 using HealthTracker.Entities.Identity;
 using HealthTracker.Entities.Measurements;
 using HealthTracker.DataExchange.Entities;
@@ -11,10 +12,17 @@ namespace HealthTracker.DataExchange.Extensions
         /// </summary>
         /// <param name="measurement"></param>
         /// <param name="people"></param>
+        /// <param name="devices">Device details indexed by ID when navigation properties are unavailable.</param>
         /// <returns></returns>
-        public static ExportableBloodPressureMeasurement ToExportable(this BloodPressureMeasurement measurement, IEnumerable<Person> people)
+        public static ExportableBloodPressureMeasurement ToExportable(
+            this BloodPressureMeasurement measurement,
+            IEnumerable<Person> people,
+            IReadOnlyDictionary<int, MeasurementDevice> devices = null)
         {
             var person = people.First(x => x.Id == measurement.PersonId);
+            var device = measurement.DeviceId is int id
+                ? devices?.GetValueOrDefault(id) ?? measurement.Device
+                : measurement.Device;
             return new ExportableBloodPressureMeasurement
             {
                 PersonId = measurement.PersonId,
@@ -22,7 +30,11 @@ namespace HealthTracker.DataExchange.Extensions
                 Date = measurement.Date,
                 Systolic = measurement.Systolic,
                 Diastolic = measurement.Diastolic,
-                Assessment = measurement.Assessment
+                Assessment = measurement.Assessment,
+                Manufacturer = device?.Manufacturer?.Name,
+                DeviceName = device?.Name,
+                DeviceModel = device?.Model,
+                SerialNumber = device?.SerialNumber
             };
         }
 
@@ -31,16 +43,18 @@ namespace HealthTracker.DataExchange.Extensions
         /// </summary>
         /// <param name="measurements"></param>
         /// <param name="people"></param>
+        /// <param name="devices">Device details indexed by ID when navigation properties are unavailable.</param>
         /// <returns></returns>
         public static IEnumerable<ExportableBloodPressureMeasurement> ToExportable(
             this IEnumerable<BloodPressureMeasurement> measurements,
-            IEnumerable<Person> people)
+            IEnumerable<Person> people,
+            IReadOnlyDictionary<int, MeasurementDevice> devices = null)
         {
             var exportable = new List<ExportableBloodPressureMeasurement>();
 
             foreach (var measurement in measurements)
             {
-                exportable.Add(measurement.ToExportable(people));
+                exportable.Add(measurement.ToExportable(people, devices));
             }
 
             return exportable;

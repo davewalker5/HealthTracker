@@ -62,7 +62,7 @@ namespace HealthTracker.DataExchange.Export
                             else
                             {
                                 // Not a date so append it directly
-                                builder.Append(value);
+                                builder.Append(value is string text ? text.Replace("\"", "\"\"") : value);
                             }
                         }
 

@@ -1,3 +1,5 @@
+using HealthTracker.Api.Entities;
+using HealthTracker.Enumerations.Enumerations;
 using HealthTracker.Entities.Interfaces;
 using HealthTracker.Entities.Measurements;
 using Microsoft.AspNetCore.Authorization;
@@ -71,12 +73,18 @@ namespace HealthTracker.Api.Controllers
         [Route("")]
         public async Task<ActionResult<BloodPressureMeasurement>> AddBloodPressureMeasurementAsync([FromBody] BloodPressureMeasurement template)
         {
+            if (!await IsBloodPressureDeviceAsync(template.DeviceId))
+            {
+                return BadRequest(new { message = "Select a registered blood pressure measurement device." });
+            }
+
             // Add the measurement
             var measurement = await _factory.BloodPressureMeasurements.AddAsync(
                 template.PersonId,
                 template.Date,
                 template.Systolic,
-                template.Diastolic
+                template.Diastolic,
+                template.DeviceId
             );
 
             // Assess the measurement so the assessment is returned with it
@@ -91,21 +99,35 @@ namespace HealthTracker.Api.Controllers
         /// <returns></returns>
         [HttpPut]
         [Route("")]
-        public async Task<ActionResult<BloodPressureMeasurement>> UpdateBloodPressureMeasurementAsync([FromBody] BloodPressureMeasurement template)
+        public async Task<ActionResult<BloodPressureMeasurement>> UpdateBloodPressureMeasurementAsync([FromBody] BloodPressureMeasurementUpdate template)
         {
-            // Update the measurement
-            var measurement = await _factory.BloodPressureMeasurements.UpdateAsync(
-                template.Id, 
-                template.PersonId,
-                template.Date,
-                template.Systolic,
-                template.Diastolic
-            );
+            if (template.DeviceIdSpecified && !await IsBloodPressureDeviceAsync(template.DeviceId))
+            {
+                return BadRequest(new { message = "Select a registered blood pressure measurement device." });
+            }
+
+            var measurement = template.DeviceIdSpecified
+                ? await _factory.BloodPressureMeasurements.UpdateAsync(
+                    template.Id, template.PersonId, template.Date, template.Systolic, template.Diastolic, template.DeviceId)
+                : await _factory.BloodPressureMeasurements.UpdateAsync(
+                    template.Id, template.PersonId, template.Date, template.Systolic, template.Diastolic);
+
+            if (measurement == null)
+            {
+                return NotFound(new { message = $"Blood pressure measurement with ID {template.Id} does not exist." });
+            }
 
             // Assess the measurement so the assessment is returned with it
             await _factory.BloodPressureAssessor.Assess([measurement]);
             return measurement;
         }
+
+        /// <summary>Checks that the optional device is registered as a blood pressure device.</summary>
+        /// <param name="deviceId">The optional device ID.</param>
+        /// <returns>Whether the device selection is valid.</returns>
+        private async Task<bool> IsBloodPressureDeviceAsync(int? deviceId)
+            => deviceId == null ||
+               (await _factory.MeasurementDevices.GetAsync(deviceId.Value))?.DeviceType == MeasurementDeviceType.BloodPressure;
 
         /// <summary>
         /// Delete a blood pressure measurement

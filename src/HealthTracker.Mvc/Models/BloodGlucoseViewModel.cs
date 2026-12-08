@@ -1,10 +1,15 @@
 using HealthTracker.Entities.Measurements;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace HealthTracker.Mvc.Models
 {
     public class BloodGlucoseViewModel : TimestampViewModel
     {
         public BloodGlucoseMeasurement Measurement { get; set; }
+
+        [BindNever]
+        public IEnumerable<SelectListItem> Devices { get; set; } = [];
 
         /// <summary>
         /// Create a new, empty measurement for the specified person

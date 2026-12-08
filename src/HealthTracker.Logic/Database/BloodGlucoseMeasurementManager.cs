@@ -21,6 +21,7 @@ namespace HealthTracker.Logic.Database
         /// <returns></returns>
         public async Task<List<BloodGlucoseMeasurement>> ListAsync(Expression<Func<BloodGlucoseMeasurement, bool>> predicate, int pageNumber, int pageSize)
             => await Context.BloodGlucoseMeasurements
+                            .Include(reading => reading.Device)
                             .Where(predicate)
                             .OrderBy(x => x.Date)
                             .Skip((pageNumber - 1) * pageSize)
@@ -33,8 +34,9 @@ namespace HealthTracker.Logic.Database
         /// <param name="personId"></param>
         /// <param name="date"></param>
         /// <param name="level"></param>
+        /// <param name="deviceId">The optional measurement device ID.</param>
         /// <returns></returns>
-        public async Task<BloodGlucoseMeasurement> AddAsync(int personId, DateTime date, decimal level)
+        public async Task<BloodGlucoseMeasurement> AddAsync(int personId, DateTime date, decimal level, int? deviceId = null)
         {
             Factory.Logger.LogMessage(Severity.Info, $"Adding blood glucose measurement: Person ID {personId}, {date.ToShortDateString()}, {level}");
 
@@ -43,6 +45,7 @@ namespace HealthTracker.Logic.Database
             var measurement = new BloodGlucoseMeasurement
             {
                 PersonId = personId,
+                DeviceId = deviceId,
                 Date = date,
                 Level = level
             };
@@ -61,7 +64,29 @@ namespace HealthTracker.Logic.Database
         /// <param name="date"></param>
         /// <param name="level"></param>
         /// <returns></returns>
-        public async Task<BloodGlucoseMeasurement> UpdateAsync(int id, int personId, DateTime date, decimal level)
+        public Task<BloodGlucoseMeasurement> UpdateAsync(int id, int personId, DateTime date, decimal level)
+            => UpdateAsync(id, personId, date, level, null, updateDevice: false);
+
+        /// <summary>Updates a glucose measurement and its optional device link.</summary>
+        /// <param name="id">The measurement ID.</param>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="level">The glucose level.</param>
+        /// <param name="deviceId">The device ID, or null to remove the device link.</param>
+        /// <returns>The updated measurement.</returns>
+        public Task<BloodGlucoseMeasurement> UpdateAsync(int id, int personId, DateTime date, decimal level, int? deviceId)
+            => UpdateAsync(id, personId, date, level, deviceId, updateDevice: true);
+
+        /// <summary>Saves the changes to an existing glucose measurement.</summary>
+        /// <param name="id">The measurement ID.</param>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="level">The glucose level.</param>
+        /// <param name="deviceId">The optional device ID.</param>
+        /// <param name="updateDevice">Whether to replace the device link.</param>
+        /// <returns>The updated measurement.</returns>
+        private async Task<BloodGlucoseMeasurement> UpdateAsync(
+            int id, int personId, DateTime date, decimal level, int? deviceId, bool updateDevice)
         {
             Factory.Logger.LogMessage(Severity.Info, $"Updating blood glucose measurement with ID {id}: Person ID {personId}, {date.ToShortDateString()}, {level}");
 
@@ -74,6 +99,11 @@ namespace HealthTracker.Logic.Database
                 measurement.PersonId = personId;
                 measurement.Date = date;
                 measurement.Level = level;
+                if (updateDevice)
+                {
+                    measurement.DeviceId = deviceId;
+                }
+
                 await Context.SaveChangesAsync();
             }
 

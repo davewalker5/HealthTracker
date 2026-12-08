@@ -1,3 +1,4 @@
+using HealthTracker.Entities.Devices;
 using System.Collections.Generic;
 using HealthTracker.Entities.Identity;
 using HealthTracker.Entities.Measurements;
@@ -12,10 +13,17 @@ namespace HealthTracker.DataExchange.Extensions
         /// </summary>
         /// <param name="measurement"></param>
         /// <param name="people"></param>
+        /// <param name="devices">Device details indexed by ID when navigation properties are unavailable.</param>
         /// <returns></returns>
-        public static ExportableCholesterolMeasurement ToExportable(this CholesterolMeasurement measurement, IEnumerable<Person> people)
+        public static ExportableCholesterolMeasurement ToExportable(
+            this CholesterolMeasurement measurement,
+            IEnumerable<Person> people,
+            IReadOnlyDictionary<int, MeasurementDevice> devices = null)
         {
             var person = people.First(x => x.Id == measurement.PersonId);
+            var device = measurement.DeviceId is int id
+                ? devices?.GetValueOrDefault(id) ?? measurement.Device
+                : measurement.Device;
             return new ExportableCholesterolMeasurement
             {
                 PersonId = measurement.PersonId,
@@ -24,7 +32,11 @@ namespace HealthTracker.DataExchange.Extensions
                 Total = measurement.Total,
                 HDL = measurement.HDL,
                 LDL = measurement.LDL,
-                Triglycerides = measurement.Triglycerides
+                Triglycerides = measurement.Triglycerides,
+                Manufacturer = device?.Manufacturer?.Name,
+                DeviceName = device?.Name,
+                DeviceModel = device?.Model,
+                SerialNumber = device?.SerialNumber
             };
         }
 
@@ -33,16 +45,18 @@ namespace HealthTracker.DataExchange.Extensions
         /// </summary>
         /// <param name="measurements"></param>
         /// <param name="people"></param>
+        /// <param name="devices">Device details indexed by ID when navigation properties are unavailable.</param>
         /// <returns></returns>
         public static IEnumerable<ExportableCholesterolMeasurement> ToExportable(
             this IEnumerable<CholesterolMeasurement> measurements,
-            IEnumerable<Person> people)
+            IEnumerable<Person> people,
+            IReadOnlyDictionary<int, MeasurementDevice> devices = null)
         {
             var exportable = new List<ExportableCholesterolMeasurement>();
 
             foreach (var measurement in measurements)
             {
-                exportable.Add(measurement.ToExportable(people));
+                exportable.Add(measurement.ToExportable(people, devices));
             }
 
             return exportable;
