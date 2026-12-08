@@ -26,6 +26,7 @@ namespace HealthTracker.Entities.Interfaces
 
         IBeverageManager Beverages { get; }
         IFoodSourceManager FoodSources { get; }
+        IManufacturerManager Manufacturers { get; }
         IFoodCategoryManager FoodCategories { get; }
         IBeverageConsumptionMeasurementManager BeverageConsumptionMeasurements { get; }
         IBeverageMeasureManager BeverageMeasures { get; }

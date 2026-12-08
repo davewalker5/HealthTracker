@@ -27,6 +27,7 @@ namespace HealthTracker.Logic.Factory
 
         private readonly Lazy<IBeverageManager> _beverages;
         private readonly Lazy<IFoodSourceManager> _foodSources;
+        private readonly Lazy<IManufacturerManager> _manufacturers;
         private readonly Lazy<IFoodCategoryManager> _foodCategories;
         private readonly Lazy<IBeverageConsumptionMeasurementManager> _beverageConsumption;
         private readonly Lazy<IBeverageMeasureManager> _beverageMeasures;
@@ -73,6 +74,7 @@ namespace HealthTracker.Logic.Factory
 
         public IBeverageManager Beverages { get { return _beverages.Value; } }
         public IFoodSourceManager FoodSources { get { return _foodSources.Value; } }
+        public IManufacturerManager Manufacturers => _manufacturers.Value;
         public IFoodCategoryManager FoodCategories { get { return _foodCategories.Value; } }
         public IBeverageConsumptionMeasurementManager BeverageConsumptionMeasurements { get { return _beverageConsumption.Value; } }
         public IBeverageMeasureManager BeverageMeasures { get { return _beverageMeasures.Value; } }
@@ -121,6 +123,7 @@ namespace HealthTracker.Logic.Factory
 
             _beverages = new Lazy<IBeverageManager>(() => new BeverageManager(this));
             _foodSources = new Lazy<IFoodSourceManager>(() => new FoodSourceManager(this));
+            _manufacturers = new Lazy<IManufacturerManager>(() => new ManufacturerManager(this));
             _foodCategories = new Lazy<IFoodCategoryManager>(() => new FoodCategoryManager(this));;
             _beverageConsumption = new Lazy<IBeverageConsumptionMeasurementManager>(() => new BeverageConsumptionMeasurementManager(this));
             _beverageMeasures = new Lazy<IBeverageMeasureManager>(() => new BeverageMeasureManager(this));
