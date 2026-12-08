@@ -567,6 +567,10 @@ namespace HealthTracker.Data.Migrations
                         .HasColumnType("DATETIME")
                         .HasColumnName("date");
 
+                    b.Property<int?>("DeviceId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("device_id");
+
                     b.Property<decimal>("Level")
                         .HasColumnType("TEXT")
                         .HasColumnName("level");
@@ -576,6 +580,8 @@ namespace HealthTracker.Data.Migrations
                         .HasColumnName("person_id");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
 
                     b.HasIndex("PersonId");
 
@@ -693,6 +699,10 @@ namespace HealthTracker.Data.Migrations
                         .HasColumnType("DATETIME")
                         .HasColumnName("date");
 
+                    b.Property<int?>("DeviceId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("device_id");
+
                     b.Property<int>("Diastolic")
                         .HasColumnType("INTEGER")
                         .HasColumnName("diastolic");
@@ -706,6 +716,8 @@ namespace HealthTracker.Data.Migrations
                         .HasColumnName("systolic");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
 
                     b.HasIndex("PersonId");
 
@@ -722,6 +734,10 @@ namespace HealthTracker.Data.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("DATETIME")
                         .HasColumnName("date");
+
+                    b.Property<int?>("DeviceId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("device_id");
 
                     b.Property<decimal>("HDL")
                         .HasColumnType("TEXT")
@@ -744,6 +760,8 @@ namespace HealthTracker.Data.Migrations
                         .HasColumnName("triglycerides");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
 
                     b.HasIndex("PersonId");
 
@@ -1015,11 +1033,18 @@ namespace HealthTracker.Data.Migrations
 
             modelBuilder.Entity("HealthTracker.Entities.Measurements.BloodGlucoseMeasurement", b =>
                 {
+                    b.HasOne("HealthTracker.Entities.Devices.MeasurementDevice", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HealthTracker.Entities.Identity.Person", null)
                         .WithMany()
                         .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Device");
                 });
 
             modelBuilder.Entity("HealthTracker.Entities.Measurements.BloodOxygenSaturationMeasurement", b =>
@@ -1033,20 +1058,34 @@ namespace HealthTracker.Data.Migrations
 
             modelBuilder.Entity("HealthTracker.Entities.Measurements.BloodPressureMeasurement", b =>
                 {
+                    b.HasOne("HealthTracker.Entities.Devices.MeasurementDevice", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HealthTracker.Entities.Identity.Person", null)
                         .WithMany()
                         .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Device");
                 });
 
             modelBuilder.Entity("HealthTracker.Entities.Measurements.CholesterolMeasurement", b =>
                 {
+                    b.HasOne("HealthTracker.Entities.Devices.MeasurementDevice", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HealthTracker.Entities.Identity.Person", null)
                         .WithMany()
                         .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Device");
                 });
 
             modelBuilder.Entity("HealthTracker.Entities.Measurements.ExerciseMeasurement", b =>

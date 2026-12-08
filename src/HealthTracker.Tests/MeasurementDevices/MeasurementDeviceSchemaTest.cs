@@ -29,7 +29,7 @@ namespace HealthTracker.Tests.MeasurementDevices
             context.Manufacturers.Add(manufacturer);
             await context.SaveChangesAsync();
 
-            await migrator.MigrateAsync();
+            await migrator.MigrateAsync("20261208150052_MeasurementDevices");
             context.MeasurementDevices.AddRange(
                 new MeasurementDevice { Name = "Glucose Meter", ManufacturerId = manufacturer.Id, DeviceType = MeasurementDeviceType.Glucose },
                 new MeasurementDevice { Name = "Pressure Monitor", ManufacturerId = manufacturer.Id, DeviceType = MeasurementDeviceType.BloodPressure },

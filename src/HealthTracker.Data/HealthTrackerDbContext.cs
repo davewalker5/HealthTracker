@@ -103,6 +103,13 @@ namespace HealthTracker.Data
                 entity.Property(e => e.Systolic).IsRequired().HasColumnName("systolic");
                 entity.Property(e => e.Diastolic).IsRequired().HasColumnName("diastolic");
 
+                entity.Property(e => e.DeviceId).HasColumnName("device_id");
+
+                entity.HasOne(e => e.Device)
+                    .WithMany()
+                    .HasForeignKey(e => e.DeviceId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 modelBuilder.Entity<BloodPressureMeasurement>()
                     .HasOne<Person>()
                     .WithMany()
@@ -120,6 +127,13 @@ namespace HealthTracker.Data
                 entity.Property(e => e.HDL).IsRequired().HasColumnName("hdl");
                 entity.Property(e => e.LDL).IsRequired().HasColumnName("ldl");
                 entity.Property(e => e.Triglycerides).IsRequired().HasColumnName("triglycerides");
+
+                entity.Property(e => e.DeviceId).HasColumnName("device_id");
+
+                entity.HasOne(e => e.Device)
+                    .WithMany()
+                    .HasForeignKey(e => e.DeviceId)
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 modelBuilder.Entity<CholesterolMeasurement>()
                     .HasOne<Person>()
@@ -236,6 +250,13 @@ namespace HealthTracker.Data
                 entity.Property(e => e.PersonId).HasColumnName("person_id");
                 entity.Property(e => e.Date).IsRequired().HasColumnName("date").HasColumnType("DATETIME");
                 entity.Property(e => e.Level).HasColumnName("level");
+
+                entity.Property(e => e.DeviceId).HasColumnName("device_id");
+
+                entity.HasOne(e => e.Device)
+                    .WithMany()
+                    .HasForeignKey(e => e.DeviceId)
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 modelBuilder.Entity<BloodGlucoseMeasurement>()
                     .HasOne<Person>()
