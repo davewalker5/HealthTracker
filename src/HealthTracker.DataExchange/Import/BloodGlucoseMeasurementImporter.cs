@@ -4,9 +4,9 @@ using HealthTracker.DataExchange.Interfaces;
 
 namespace HealthTracker.DataExchange.Import
 {
-    public sealed class BloodGlucoseMeasurementImporter : MeasurementImporter<ExportableBloodGlucoseMeasurement>, IBloodGlucoseMeasurementImporter
+    public sealed class BloodGlucoseMeasurementImporter : DeviceMeasurementImporter<ExportableBloodGlucoseMeasurement>, IBloodGlucoseMeasurementImporter
     {
-        public BloodGlucoseMeasurementImporter(IHealthTrackerFactory factory, string format) : base (factory, format, true) {}
+        public BloodGlucoseMeasurementImporter(IHealthTrackerFactory factory, string format) : base (factory, format) {}
 
         /// <summary>
         /// Inflate a record to an object
@@ -17,13 +17,6 @@ namespace HealthTracker.DataExchange.Import
             => ExportableBloodGlucoseMeasurement.FromCsv(record);
 
         /// <summary>
-        /// Prepare for import
-        /// </summary>
-        /// <returns></returns>
-        protected override async Task Prepare()
-            => await base.Prepare();
-
-        /// <summary>
         /// Validate an inflated record
         /// </summary>
         /// <param name="measurement"></param>
@@ -32,6 +25,7 @@ namespace HealthTracker.DataExchange.Import
         protected override void Validate(ExportableBloodGlucoseMeasurement measurement, int recordCount)
         {
             ValidateCommonFields(measurement, recordCount);
+            ValidateDevice(measurement, recordCount);
             ValidateField<decimal>(x => x >= 0M, measurement.Level, "Level", recordCount);
         }
 
@@ -44,6 +38,7 @@ namespace HealthTracker.DataExchange.Import
             => await _factory.BloodGlucoseMeasurements.AddAsync(
                 measurement.PersonId,
                 measurement.Date,
-                measurement.Level);
+                measurement.Level,
+                GetDeviceId(measurement));
     }
 }

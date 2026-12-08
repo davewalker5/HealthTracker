@@ -2,6 +2,7 @@ using HealthTracker.Entities.Interfaces;
 using HealthTracker.Entities.Identity;
 using HealthTracker.DataExchange.Interfaces;
 using ClosedXML.Excel;
+using HealthTracker.DataExchange.Entities;
 
 namespace HealthTracker.DataExchange.Import
 {
@@ -72,12 +73,28 @@ namespace HealthTracker.DataExchange.Import
                     var headerRow = worksheet.FirstRowUsed();
 
                     // Get the indices of the columns of interest
-                    (int dateIndex, int systolicIndex, int diastolicIndex) = IdentifyColumns(headerRow);
+                    var columns = headerRow.CellsUsed().ToDictionary(cell => cell.Address.ColumnNumber, cell => cell.GetString());
+                    var dateColumn = FindColumn(columns, _dateColumnTitle);
+                    var systolicColumn = FindColumn(columns, _systolicColumnTitle);
+                    var diastolicColumn = FindColumn(columns, _diastolicColumnTitle);
+                    if (dateColumn == null || systolicColumn == null || diastolicColumn == null)
+                    {
+                        throw new FormatException("The spreadsheet must contain date, systolic and diastolic columns");
+                    }
+
+                    var deviceColumns = new[] { "Manufacturer", "Device Name", "Device Model", "Serial Number" }
+                        .Select(title => FindColumn(columns, title))
+                        .ToArray();
 
                     // Extract the CSV-formatted data
                     foreach (IXLRow row in worksheet.RowsUsed().Skip(1)) 
                     {
-                        var record = GenerateCsvRow(row, dateIndex, systolicIndex, diastolicIndex, person);
+                        var date = ExtractMeasurementDate(row.Cell(dateColumn.Value).Value.ToString());
+                        var systolic = row.Cell(systolicColumn.Value).GetString();
+                        var diastolic = row.Cell(diastolicColumn.Value).GetString();
+                        string[] fields = [person.Id.ToString(), person.Name, date.ToString(ExportableEntityBase.TimestampFormat),
+                            systolic, diastolic, "", .. deviceColumns.Select(column => column.HasValue ? row.Cell(column.Value).GetString() : "")];
+                        var record = string.Join(",", fields.Select(field => $"\"{field.Replace("\"", "\"\"")}\""));
                         records.Add(record);
                     } 
                 }
@@ -86,46 +103,12 @@ namespace HealthTracker.DataExchange.Import
             return records;
         }
 
-        /// <summary>
-        /// Identify the positions of the columns containing the data to be imported
-        /// </summary>
-        /// <param name="row"></param>
-        /// <returns></returns>
-        private (int dateIndex, int systolicIndex, int diastolicIndex) IdentifyColumns(IXLRow row)
-        {
-            // Get a list of the string representations of the cell values
-            var values = row.CellsUsed().ToList().Select(x => x.Value.ToString()).ToList();
-
-            // Find the indices of the columns of interest
-            var dateIndex = values.IndexOf(_dateColumnTitle);
-            var systolicIndex = values.IndexOf(_systolicColumnTitle);
-            var diastolicIndex = values.IndexOf(_diastolicColumnTitle);
-
-            return (dateIndex, systolicIndex, diastolicIndex);
-        }
-
-        /// <summary>
-        /// Generate a CSV-format record from a row in the Excel worksheet
-        /// </summary>
-        /// <param name="row"></param>
-        /// <param name="dateIndex"></param>
-        /// <param name="systolicIndex"></param>
-        /// <param name="diastolicIndex"></param>
-        /// <param name="person"></param>
-        /// <returns></returns>
-        private string GenerateCsvRow(IXLRow row, int dateIndex, int systolicIndex, int diastolicIndex, Person person)
-        {
-            // Get a list of the string representations of the cell values
-            var values = row.CellsUsed().ToList().Select(x => x.Value.ToString()).ToList();
-
-            // Extract the measurement date and values
-            var date = ExtractMeasurementDate(values[dateIndex]);
-            var systolic = values[systolicIndex];
-            var diastolic = values[diastolicIndex];
-
-            // Return a CSV-format record with all fields quoted
-            return $"\"{person.Id}\",\"{person.FirstNames} {person.Surname}\",\"{date:dd-MMM-yyyy HH:mm:ss}\",\"{systolic}\",\"{diastolic}\",\"\"";
-        }
+        /// <summary>Finds the actual worksheet column for a header.</summary>
+        /// <param name="columns">Header names by column number.</param>
+        /// <param name="title">The header to locate.</param>
+        /// <returns>The one-based column number, or null if absent.</returns>
+        private static int? FindColumn(Dictionary<int, string> columns, string title)
+            => columns.Where(column => column.Value == title).Select(column => (int?)column.Key).FirstOrDefault();
 
         /// <summary>
         /// Extract the measurement date from the date column

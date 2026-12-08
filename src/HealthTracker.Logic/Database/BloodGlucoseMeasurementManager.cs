@@ -33,8 +33,9 @@ namespace HealthTracker.Logic.Database
         /// <param name="personId"></param>
         /// <param name="date"></param>
         /// <param name="level"></param>
+        /// <param name="deviceId">The optional measurement device ID.</param>
         /// <returns></returns>
-        public async Task<BloodGlucoseMeasurement> AddAsync(int personId, DateTime date, decimal level)
+        public async Task<BloodGlucoseMeasurement> AddAsync(int personId, DateTime date, decimal level, int? deviceId = null)
         {
             Factory.Logger.LogMessage(Severity.Info, $"Adding blood glucose measurement: Person ID {personId}, {date.ToShortDateString()}, {level}");
 
@@ -43,6 +44,7 @@ namespace HealthTracker.Logic.Database
             var measurement = new BloodGlucoseMeasurement
             {
                 PersonId = personId,
+                DeviceId = deviceId,
                 Date = date,
                 Level = level
             };

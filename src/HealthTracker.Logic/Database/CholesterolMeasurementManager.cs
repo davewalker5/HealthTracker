@@ -36,8 +36,9 @@ namespace HealthTracker.Logic.Database
         /// <param name="hdl"></param>
         /// <param name="ldl"></param>
         /// <param name="triglycerides"></param>
+        /// <param name="deviceId">The optional measurement device ID.</param>
         /// <returns></returns>
-        public async Task<CholesterolMeasurement> AddAsync(int personId, DateTime date, decimal total, decimal hdl, decimal ldl, decimal triglycerides)
+        public async Task<CholesterolMeasurement> AddAsync(int personId, DateTime date, decimal total, decimal hdl, decimal ldl, decimal triglycerides, int? deviceId = null)
         {
             Factory.Logger.LogMessage(Severity.Info, $"Adding cholesterol measurement: Person ID {personId}, {date.ToShortDateString()}, Total {total}, HDL {hdl}, LDL {ldl}, Triclycerides {triglycerides}");
 
@@ -46,6 +47,7 @@ namespace HealthTracker.Logic.Database
             var measurement = new CholesterolMeasurement
             {
                 PersonId = personId,
+                DeviceId = deviceId,
                 Date = date,
                 Total = total,
                 HDL = hdl,

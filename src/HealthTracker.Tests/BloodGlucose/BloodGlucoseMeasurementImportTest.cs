@@ -1,3 +1,5 @@
+using HealthTracker.Entities.Devices;
+using HealthTracker.Enumerations.Enumerations;
 using HealthTracker.Data;
 using HealthTracker.DataExchange.Entities;
 using HealthTracker.DataExchange.Exceptions;
@@ -82,6 +84,50 @@ namespace HealthTracker.Tests.BloodGlucose
             Assert.AreEqual(_measurement.PersonId, measurements.First().PersonId);
             Assert.AreEqual(_measurement.Date, measurements.First().Date);
             Assert.AreEqual(_measurement.Level, measurements.First().Level);
+        }
+
+        /// <summary>Verifies that both device fields are matched without regard to case.</summary>
+        [TestMethod]
+        public async Task MatchesDeviceNamesCaseInsensitivelyAsync()
+        {
+            var device = await RegisterDeviceAsync("Acme, Ltd", "Glucose Meter");
+            var record = $"\"{_person.Id}\",\"{_person.Name}\",\"{_measurement.Date:dd-MMM-yyyy HH:mm:ss}\",\"5\",\"ACME, LTD\",\"glucose meter\"";
+
+            await _importer.ImportAsync(["Header", record]);
+
+            var measurements = await _factory.BloodGlucoseMeasurements.ListAsync(x => true, 1, 10);
+            Assert.AreEqual(device.Id, measurements.Single().DeviceId);
+        }
+
+        /// <summary>Verifies that an ambiguous device later in the file prevents any readings from being imported.</summary>
+        [TestMethod]
+        public async Task RejectsAmbiguousDeviceBeforeSavingReadingsAsync()
+        {
+            await RegisterDeviceAsync("Acme", "Glucose Meter");
+            await RegisterDeviceAsync("ACME", "GLUCOSE METER");
+            var record = $"\"{_person.Id}\",\"{_person.Name}\",\"{_measurement.Date:dd-MMM-yyyy HH:mm:ss}\",\"5\"";
+            var ambiguous = record + ",\"ACME\",\"GLUCOSE METER\"";
+
+            var error = await Assert.ThrowsExceptionAsync<InvalidFieldValueException>(
+                () => _importer.ImportAsync(["Header", record, ambiguous]));
+
+            StringAssert.Contains(error.Message, "Multiple devices match");
+            Assert.AreEqual(0, (await _factory.BloodGlucoseMeasurements.ListAsync(x => true, 1, 10)).Count);
+        }
+
+        /// <summary>Registers a glucose meter for the import tests.</summary>
+        /// <param name="manufacturerName">The manufacturer name.</param>
+        /// <param name="deviceName">The device name.</param>
+        /// <returns>The registered meter.</returns>
+        private async Task<MeasurementDevice> RegisterDeviceAsync(string manufacturerName, string deviceName)
+        {
+            var manufacturer = await _factory.Manufacturers.AddAsync(manufacturerName);
+            return await _factory.MeasurementDevices.AddAsync(new MeasurementDevice
+            {
+                Name = deviceName,
+                ManufacturerId = manufacturer.Id,
+                DeviceType = MeasurementDeviceType.Glucose
+            });
         }
 
         [TestMethod]

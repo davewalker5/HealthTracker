@@ -34,8 +34,9 @@ namespace HealthTracker.Logic.Database
         /// <param name="date"></param>
         /// <param name="systolic"></param>
         /// <param name="diastolic"></param>
+        /// <param name="deviceId">The optional measurement device ID.</param>
         /// <returns></returns>
-        public async Task<BloodPressureMeasurement> AddAsync(int personId, DateTime date, int systolic, int diastolic)
+        public async Task<BloodPressureMeasurement> AddAsync(int personId, DateTime date, int systolic, int diastolic, int? deviceId = null)
         {
             Factory.Logger.LogMessage(Severity.Info, $"Adding blood pressure measurement: Person ID {personId}, {date.ToShortDateString()}, {systolic}/{diastolic}");
 
@@ -44,6 +45,7 @@ namespace HealthTracker.Logic.Database
             var measurement = new BloodPressureMeasurement
             {
                 PersonId = personId,
+                DeviceId = deviceId,
                 Date = date,
                 Systolic = systolic,
                 Diastolic = diastolic

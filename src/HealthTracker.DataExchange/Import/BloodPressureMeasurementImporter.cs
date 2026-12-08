@@ -4,9 +4,9 @@ using HealthTracker.DataExchange.Interfaces;
 
 namespace HealthTracker.DataExchange.Import
 {
-    public sealed class BloodPressureMeasurementImporter : MeasurementImporter<ExportableBloodPressureMeasurement>, IBloodPressureMeasurementImporter
+    public sealed class BloodPressureMeasurementImporter : DeviceMeasurementImporter<ExportableBloodPressureMeasurement>, IBloodPressureMeasurementImporter
     {
-        public BloodPressureMeasurementImporter(IHealthTrackerFactory factory, string format) : base (factory, format, true) {}
+        public BloodPressureMeasurementImporter(IHealthTrackerFactory factory, string format) : base (factory, format) {}
 
         /// <summary>
         /// Inflate a record to an object
@@ -17,13 +17,6 @@ namespace HealthTracker.DataExchange.Import
             => ExportableBloodPressureMeasurement.FromCsv(record);
 
         /// <summary>
-        /// Prepare for import
-        /// </summary>
-        /// <returns></returns>
-        protected override async Task Prepare()
-            => await base.Prepare();
-
-        /// <summary>
         /// Validate an inflated record
         /// </summary>
         /// <param name="measurement"></param>
@@ -32,6 +25,7 @@ namespace HealthTracker.DataExchange.Import
         protected override void Validate(ExportableBloodPressureMeasurement measurement, int recordCount)
         {
             ValidateCommonFields(measurement, recordCount);
+            ValidateDevice(measurement, recordCount);
             ValidateField<int>(x => x > 0, measurement.Systolic, "Systolic", recordCount);
             ValidateField<int>(x => x > 0, measurement.Diastolic, "Diastolic", recordCount);
         }
@@ -46,6 +40,7 @@ namespace HealthTracker.DataExchange.Import
                 measurement.PersonId,
                 measurement.Date,
                 measurement.Systolic,
-                measurement.Diastolic);
+                measurement.Diastolic,
+                GetDeviceId(measurement));
     }
 }
