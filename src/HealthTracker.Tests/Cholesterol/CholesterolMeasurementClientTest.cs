@@ -71,6 +71,22 @@ namespace HealthTracker.Tests.Cholesterol
             Assert.AreEqual(measurement.Triglycerides, added.Triglycerides);
         }
 
+        /// <summary>Verifies that the device-aware requests send a selected ID or an explicit null.</summary>
+        [TestMethod]
+        public async Task SendsOptionalDeviceLinkAsync()
+        {
+            _httpClient.AddResponse("{}");
+            _httpClient.AddResponse("{}");
+
+            await _client.AddAsync(1, null, 5m, 1m, 3m, 1m, 12);
+            await _client.UpdateAsync(3, 1, null, 5m, 1m, 3m, 1m, null);
+
+            using var add = JsonDocument.Parse(await _httpClient.Requests[0].Content.ReadAsStringAsync());
+            using var update = JsonDocument.Parse(await _httpClient.Requests[1].Content.ReadAsStringAsync());
+            Assert.AreEqual(12, add.RootElement.GetProperty("DeviceId").GetInt32());
+            Assert.AreEqual(JsonValueKind.Null, update.RootElement.GetProperty("DeviceId").ValueKind);
+        }
+
         [TestMethod]
         public async Task UpdateTest()
         {
@@ -152,7 +168,7 @@ namespace HealthTracker.Tests.Cholesterol
             var expectedTo = DateTime.Now;
             var encodedFrom = HttpUtility.UrlEncode(from.ToString("yyyy-MM-dd H:mm:ss"));
             var encodedTo = HttpUtility.UrlEncode(expectedTo.ToString("yyyy-MM-dd H:mm:ss"));
-            var expectedRoute = $"{_settings.ApiRoutes[0].Route}/{personId}/{encodedFrom}/{encodedTo}";
+            var expectedRoute = $"{_settings.ApiRoutes[0].Route}/{personId}/{encodedFrom}/{encodedTo}/1/{int.MaxValue}";
 
             Assert.AreEqual($"Bearer {ApiToken}", _httpClient.DefaultRequestHeaders.Authorization.ToString());
             Assert.AreEqual($"{_settings.ApiUrl}", _httpClient.BaseAddress.ToString());
@@ -185,7 +201,7 @@ namespace HealthTracker.Tests.Cholesterol
             var expectedFrom = to.AddDays(-_settings.DefaultTimePeriodDays);
             var encodedFrom = HttpUtility.UrlEncode(expectedFrom.ToString("yyyy-MM-dd H:mm:ss"));
             var encodedTo = HttpUtility.UrlEncode(to.ToString("yyyy-MM-dd H:mm:ss"));
-            var expectedRoute = $"{_settings.ApiRoutes[0].Route}/{personId}/{encodedFrom}/{encodedTo}";
+            var expectedRoute = $"{_settings.ApiRoutes[0].Route}/{personId}/{encodedFrom}/{encodedTo}/1/{int.MaxValue}";
 
             Assert.AreEqual($"Bearer {ApiToken}", _httpClient.DefaultRequestHeaders.Authorization.ToString());
             Assert.AreEqual($"{_settings.ApiUrl}", _httpClient.BaseAddress.ToString());
@@ -218,7 +234,7 @@ namespace HealthTracker.Tests.Cholesterol
 
             var encodedFrom = HttpUtility.UrlEncode(from.ToString("yyyy-MM-dd H:mm:ss"));
             var encodedTo = HttpUtility.UrlEncode(to.ToString("yyyy-MM-dd H:mm:ss"));
-            var expectedRoute = $"{_settings.ApiRoutes[0].Route}/{personId}/{encodedFrom}/{encodedTo}";
+            var expectedRoute = $"{_settings.ApiRoutes[0].Route}/{personId}/{encodedFrom}/{encodedTo}/1/{int.MaxValue}";
 
             Assert.AreEqual($"Bearer {ApiToken}", _httpClient.DefaultRequestHeaders.Authorization.ToString());
             Assert.AreEqual($"{_settings.ApiUrl}", _httpClient.BaseAddress.ToString());

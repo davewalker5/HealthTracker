@@ -1,0 +1,90 @@
+@using HealthTracker.Mvc.Entities
+@model HealthTracker.Mvc.Models.CholesterolViewModel
+
+@Html.HiddenFor(m => m.PersonName)
+@Html.HiddenFor(m => m.From)
+@Html.HiddenFor(m => m.To)
+@Html.HiddenFor(m => m.Measurement.Id)
+@Html.HiddenFor(m => m.Measurement.PersonId)
+
+<div class="container-fluid">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="row">
+        <div class="col">
+            <strong>@Html.Label("Name")</strong>
+        </div>
+        <div class="col">
+            <div class="input-group">
+                @Html.TextBoxFor(m => m.PersonName, new { @class = "form-control", disabled = "disabled" })
+            </div>
+        </div>
+    </div>
+    <br/>
+    @await Html.PartialAsync("_DateAndTime", Model)
+    <div class="row mt-3">
+        <div class="col">
+            <strong>@Html.LabelFor(m => m.Measurement.Total)</strong>
+        </div>
+        <div class="col">
+            <div class="input-group">
+                @Html.TextBoxFor(m => m.Measurement.Total, new { @class = "form-control" })
+            </div>
+            <span>@Html.ValidationMessageFor(m => m.Measurement.Total, "", new { @class = "text-danger" })</span>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col">
+            <strong>@Html.LabelFor(m => m.Measurement.HDL)</strong>
+        </div>
+        <div class="col">
+            <div class="input-group">
+                @Html.TextBoxFor(m => m.Measurement.HDL, new { @class = "form-control" })
+            </div>
+            <span>@Html.ValidationMessageFor(m => m.Measurement.HDL, "", new { @class = "text-danger" })</span>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col">
+            <strong>@Html.LabelFor(m => m.Measurement.LDL)</strong>
+        </div>
+        <div class="col">
+            <div class="input-group">
+                @Html.TextBoxFor(m => m.Measurement.LDL, new { @class = "form-control" })
+            </div>
+            <span>@Html.ValidationMessageFor(m => m.Measurement.LDL, "", new { @class = "text-danger" })</span>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col">
+            <strong>@Html.LabelFor(m => m.Measurement.Triglycerides)</strong>
+        </div>
+        <div class="col">
+            <div class="input-group">
+                @Html.TextBoxFor(m => m.Measurement.Triglycerides, new { @class = "form-control" })
+            </div>
+            <span>@Html.ValidationMessageFor(m => m.Measurement.Triglycerides, "", new { @class = "text-danger" })</span>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col">
+            <label asp-for="Measurement.DeviceId" class="font-weight-bold">Device</label>
+        </div>
+        <div class="col">
+            <select asp-for="Measurement.DeviceId" asp-items="Model.Devices" class="form-control">
+                <option value="">No device</option>
+            </select>
+            <span asp-validation-for="Measurement.DeviceId" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        $(document).on("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                $('#Save').click();
+            }
+        });
+    });
+</script>

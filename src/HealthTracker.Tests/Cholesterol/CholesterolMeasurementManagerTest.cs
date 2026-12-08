@@ -1,3 +1,4 @@
+using HealthTracker.Entities.Devices;
 using HealthTracker.Data;
 using HealthTracker.Entities.Exceptions;
 using HealthTracker.Enumerations.Enumerations;
@@ -64,6 +65,32 @@ namespace HealthTracker.Tests.Cholesterol
             Assert.AreEqual(UpdatedHDL, measurements.First().HDL);
             Assert.AreEqual(UpdatedLDL, measurements.First().LDL);
             Assert.AreEqual(UpdatedTriglycerides, measurements.First().Triglycerides);
+        }
+
+        /// <summary>Verifies that device links can be set, preserved, and removed.</summary>
+        [TestMethod]
+        public async Task UpdatesOptionalDeviceLinkAsync()
+        {
+            var manufacturer = await _factory.Manufacturers.AddAsync("Test Manufacturer");
+            var device = await _factory.MeasurementDevices.AddAsync(new MeasurementDevice
+            {
+                Name = "Test Cholesterol Meter",
+                ManufacturerId = manufacturer.Id,
+                DeviceType = MeasurementDeviceType.Cholesterol
+            });
+            var manager = _factory.CholesterolMeasurements;
+
+            var added = await manager.AddAsync(_personId, MeasurementDate, Total, HDL, LDL, Triglycerides, device.Id);
+            Assert.AreEqual(device.Id, added.DeviceId);
+            var linked = await manager.UpdateAsync(_measurementId, _personId, MeasurementDate, Total, HDL, LDL, Triglycerides, device.Id);
+            Assert.AreEqual(device.Id, linked.DeviceId);
+            var preserved = await manager.UpdateAsync(_measurementId, _personId, UpdatedMeasurementDate, UpdatedTotal, UpdatedHDL, UpdatedLDL, UpdatedTriglycerides);
+            Assert.AreEqual(device.Id, preserved.DeviceId);
+            await manager.UpdateAsync(_measurementId, _personId, UpdatedMeasurementDate, UpdatedTotal, UpdatedHDL, UpdatedLDL, UpdatedTriglycerides, null);
+
+            _factory.Context.ChangeTracker.Clear();
+            var readings = await manager.ListAsync(reading => reading.Id == _measurementId, 1, 1);
+            Assert.IsNull(readings.Single().DeviceId);
         }
 
         [TestMethod]

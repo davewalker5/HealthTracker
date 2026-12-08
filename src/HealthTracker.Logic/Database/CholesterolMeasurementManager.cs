@@ -21,6 +21,7 @@ namespace HealthTracker.Logic.Database
         /// <returns></returns>
         public async Task<List<CholesterolMeasurement>> ListAsync(Expression<Func<CholesterolMeasurement, bool>> predicate, int pageNumber, int pageSize)
             => await Context.CholesterolMeasurements
+                            .Include(reading => reading.Device)
                             .Where(predicate)
                             .OrderBy(x => x.Date)
                             .Skip((pageNumber - 1) * pageSize)
@@ -72,7 +73,35 @@ namespace HealthTracker.Logic.Database
         /// <param name="ldl"></param>
         /// <param name="triglycerides"></param>
         /// <returns></returns>
-        public async Task<CholesterolMeasurement> UpdateAsync(int id, int personId, DateTime date, decimal total, decimal hdl, decimal ldl, decimal triglycerides)
+        public Task<CholesterolMeasurement> UpdateAsync(int id, int personId, DateTime date, decimal total, decimal hdl, decimal ldl, decimal triglycerides)
+            => UpdateAsync(id, personId, date, total, hdl, ldl, triglycerides, null, updateDevice: false);
+
+        /// <summary>Updates a cholesterol measurement and its optional device link.</summary>
+        /// <param name="id">The measurement ID.</param>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="total">The total cholesterol reading.</param>
+        /// <param name="hdl">The HDL reading.</param>
+        /// <param name="ldl">The LDL reading.</param>
+        /// <param name="triglycerides">The triglyceride reading.</param>
+        /// <param name="deviceId">The device ID, or null to remove the device link.</param>
+        /// <returns>The updated measurement.</returns>
+        public Task<CholesterolMeasurement> UpdateAsync(int id, int personId, DateTime date, decimal total, decimal hdl, decimal ldl, decimal triglycerides, int? deviceId)
+            => UpdateAsync(id, personId, date, total, hdl, ldl, triglycerides, deviceId, updateDevice: true);
+
+        /// <summary>Saves the changes to an existing cholesterol measurement.</summary>
+        /// <param name="id">The measurement ID.</param>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="total">The total cholesterol reading.</param>
+        /// <param name="hdl">The HDL reading.</param>
+        /// <param name="ldl">The LDL reading.</param>
+        /// <param name="triglycerides">The triglyceride reading.</param>
+        /// <param name="deviceId">The optional device ID.</param>
+        /// <param name="updateDevice">Whether to replace the device link.</param>
+        /// <returns>The updated measurement.</returns>
+        private async Task<CholesterolMeasurement> UpdateAsync(
+            int id, int personId, DateTime date, decimal total, decimal hdl, decimal ldl, decimal triglycerides, int? deviceId, bool updateDevice)
         {
             Factory.Logger.LogMessage(Severity.Info, $"Updating cholesterol measurementwith ID {id}: Person ID {personId}, {date.ToShortDateString()}, Total {total}, HDL {hdl}, LDL {ldl}, Triclycerides {triglycerides}");
 
@@ -88,6 +117,11 @@ namespace HealthTracker.Logic.Database
                 measurement.HDL = hdl;
                 measurement.LDL = ldl;
                 measurement.Triglycerides = triglycerides;
+                if (updateDevice)
+                {
+                    measurement.DeviceId = deviceId;
+                }
+
                 await Context.SaveChangesAsync();
             }
 

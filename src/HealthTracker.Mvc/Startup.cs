@@ -55,6 +55,7 @@ namespace HealthTracker.Mvc
             services.AddSingleton<IBloodGlucoseMeasurementClient, BloodGlucoseMeasurementClient>();
             services.AddSingleton<IBloodOxygenSaturationMeasurementClient, BloodOxygenSaturationMeasurementClient>();
             services.AddSingleton<IBloodPressureMeasurementClient, BloodPressureMeasurementClient>();
+            services.AddSingleton<ICholesterolMeasurementClient, CholesterolMeasurementClient>();
             services.AddSingleton<IExerciseMeasurementClient, ExerciseMeasurementClient>();
             services.AddSingleton<IWeightMeasurementClient, WeightMeasurementClient>();
             services.AddSingleton<IJobStatusClient, JobStatusClient>();
