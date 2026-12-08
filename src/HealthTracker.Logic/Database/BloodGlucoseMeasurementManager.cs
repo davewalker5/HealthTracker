@@ -63,7 +63,29 @@ namespace HealthTracker.Logic.Database
         /// <param name="date"></param>
         /// <param name="level"></param>
         /// <returns></returns>
-        public async Task<BloodGlucoseMeasurement> UpdateAsync(int id, int personId, DateTime date, decimal level)
+        public Task<BloodGlucoseMeasurement> UpdateAsync(int id, int personId, DateTime date, decimal level)
+            => UpdateAsync(id, personId, date, level, null, updateDevice: false);
+
+        /// <summary>Updates a glucose measurement and its optional device link.</summary>
+        /// <param name="id">The measurement ID.</param>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="level">The glucose level.</param>
+        /// <param name="deviceId">The device ID, or null to remove the device link.</param>
+        /// <returns>The updated measurement.</returns>
+        public Task<BloodGlucoseMeasurement> UpdateAsync(int id, int personId, DateTime date, decimal level, int? deviceId)
+            => UpdateAsync(id, personId, date, level, deviceId, updateDevice: true);
+
+        /// <summary>Saves the changes to an existing glucose measurement.</summary>
+        /// <param name="id">The measurement ID.</param>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="level">The glucose level.</param>
+        /// <param name="deviceId">The optional device ID.</param>
+        /// <param name="updateDevice">Whether to replace the device link.</param>
+        /// <returns>The updated measurement.</returns>
+        private async Task<BloodGlucoseMeasurement> UpdateAsync(
+            int id, int personId, DateTime date, decimal level, int? deviceId, bool updateDevice)
         {
             Factory.Logger.LogMessage(Severity.Info, $"Updating blood glucose measurement with ID {id}: Person ID {personId}, {date.ToShortDateString()}, {level}");
 
@@ -76,6 +98,11 @@ namespace HealthTracker.Logic.Database
                 measurement.PersonId = personId;
                 measurement.Date = date;
                 measurement.Level = level;
+                if (updateDevice)
+                {
+                    measurement.DeviceId = deviceId;
+                }
+
                 await Context.SaveChangesAsync();
             }
 

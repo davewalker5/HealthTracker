@@ -1,3 +1,5 @@
+using HealthTracker.Api.Entities;
+using HealthTracker.Enumerations.Enumerations;
 using HealthTracker.Entities.Interfaces;
 using HealthTracker.Entities.Measurements;
 using Microsoft.AspNetCore.Authorization;
@@ -67,11 +69,17 @@ namespace HealthTracker.Api.Controllers
         [Route("")]
         public async Task<ActionResult<BloodGlucoseMeasurement>> AddBloodGlucoseMeasurementAsync([FromBody] BloodGlucoseMeasurement template)
         {
+            if (!await IsGlucoseDeviceAsync(template.DeviceId))
+            {
+                return BadRequest(new { message = "Select a registered glucose measurement device." });
+            }
+
             // Add the measurement
             var measurement = await _factory.BloodGlucoseMeasurements.AddAsync(
                 template.PersonId,
                 template.Date,
-                template.Level
+                template.Level,
+                template.DeviceId
             );
 
             return measurement;
@@ -84,18 +92,29 @@ namespace HealthTracker.Api.Controllers
         /// <returns></returns>
         [HttpPut]
         [Route("")]
-        public async Task<ActionResult<BloodGlucoseMeasurement>> UpdateBloodGlucoseMeasurementAsync([FromBody] BloodGlucoseMeasurement template)
+        public async Task<ActionResult<BloodGlucoseMeasurement>> UpdateBloodGlucoseMeasurementAsync([FromBody] BloodGlucoseMeasurementUpdate template)
         {
-            // Update the measurement
-            var measurement = await _factory.BloodGlucoseMeasurements.UpdateAsync(
-                template.Id, 
-                template.PersonId,
-                template.Date,
-                template.Level
-            );
+            if (template.DeviceIdSpecified && !await IsGlucoseDeviceAsync(template.DeviceId))
+            {
+                return BadRequest(new { message = "Select a registered glucose measurement device." });
+            }
 
-            return measurement;
+            if (template.DeviceIdSpecified)
+            {
+                return await _factory.BloodGlucoseMeasurements.UpdateAsync(
+                    template.Id, template.PersonId, template.Date, template.Level, template.DeviceId);
+            }
+
+            return await _factory.BloodGlucoseMeasurements.UpdateAsync(
+                template.Id, template.PersonId, template.Date, template.Level);
         }
+
+        /// <summary>Checks that the optional device is registered as a glucose device.</summary>
+        /// <param name="deviceId">The optional device ID.</param>
+        /// <returns>Whether the device selection is valid.</returns>
+        private async Task<bool> IsGlucoseDeviceAsync(int? deviceId)
+            => deviceId == null ||
+               (await _factory.MeasurementDevices.GetAsync(deviceId.Value))?.DeviceType == MeasurementDeviceType.Glucose;
 
         /// <summary>
         /// Delete a measurement

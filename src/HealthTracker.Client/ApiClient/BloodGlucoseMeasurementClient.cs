@@ -68,6 +68,31 @@ namespace HealthTracker.Client.ApiClient
             return measurement;
         }
 
+        /// <summary>Adds a glucose measurement with an optional device.</summary>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="level">The glucose level.</param>
+        /// <param name="deviceId">The optional glucose device ID.</param>
+        /// <returns>The new measurement.</returns>
+        public async Task<BloodGlucoseMeasurement> AddAsync(int personId, DateTime? date, decimal level, int? deviceId)
+        {
+            var data = Serialize(new { PersonId = personId, Date = date ?? DateTime.Now, Level = level, DeviceId = deviceId });
+            return Deserialize<BloodGlucoseMeasurement>(await SendIndirectAsync(RouteKey, data, HttpMethod.Post));
+        }
+
+        /// <summary>Updates a glucose measurement and replaces its device link.</summary>
+        /// <param name="id">The measurement ID.</param>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="level">The glucose level.</param>
+        /// <param name="deviceId">The new device ID, or null to remove the link.</param>
+        /// <returns>The updated measurement.</returns>
+        public async Task<BloodGlucoseMeasurement> UpdateAsync(int id, int personId, DateTime? date, decimal level, int? deviceId)
+        {
+            var data = Serialize(new { Id = id, PersonId = personId, Date = date ?? DateTime.Now, Level = level, DeviceId = deviceId });
+            return Deserialize<BloodGlucoseMeasurement>(await SendIndirectAsync(RouteKey, data, HttpMethod.Put));
+        }
+
         /// <summary>
         /// Request an import of measurements from the content of a file
         /// </summary>

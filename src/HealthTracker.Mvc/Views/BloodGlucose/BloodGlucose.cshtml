@@ -8,6 +8,7 @@
 @Html.HiddenFor(m => m.Measurement.PersonId)
 
 <div class="container-fluid">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
     <div class="row">
         <div class="col">
             <strong>@Html.Label("Name")</strong>
@@ -29,6 +30,17 @@
                 @Html.TextBoxFor(m => m.Measurement.Level, new { @class = "form-control" })
             </div>
             <span>@Html.ValidationMessageFor(m => m.Measurement.Level, "", new { @class = "text-danger" })</span>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col">
+            <label asp-for="Measurement.DeviceId" class="font-weight-bold">Device</label>
+        </div>
+        <div class="col">
+            <select asp-for="Measurement.DeviceId" asp-items="Model.Devices" class="form-control">
+                <option value="">No device</option>
+            </select>
+            <span asp-validation-for="Measurement.DeviceId" class="text-danger"></span>
         </div>
     </div>
 </div>
