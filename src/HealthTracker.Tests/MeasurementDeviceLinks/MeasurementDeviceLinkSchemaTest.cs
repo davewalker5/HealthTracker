@@ -1,4 +1,5 @@
 using HealthTracker.Data;
+using HealthTracker.Logic.Factory;
 using HealthTracker.Entities.Devices;
 using HealthTracker.Entities.Identity;
 using HealthTracker.Enumerations.Enumerations;
@@ -61,8 +62,11 @@ namespace HealthTracker.Tests.MeasurementDeviceLinks
             await context.SaveChangesAsync();
             context.ChangeTracker.Clear();
 
-            Assert.AreEqual(glucoseMeter.Id, (await context.BloodGlucoseMeasurements.Include(reading => reading.Device).SingleAsync()).Device.Id);
-            Assert.AreEqual(pressureMonitor.Id, (await context.BloodPressureMeasurements.Include(reading => reading.Device).SingleAsync()).Device.Id);
+            var factory = new HealthTrackerFactory(context, null, null);
+            var glucoseResults = await factory.BloodGlucoseMeasurements.ListAsync(reading => reading.Id == glucose.Id, 1, 1);
+            var pressureResults = await factory.BloodPressureMeasurements.ListAsync(reading => reading.Id == pressure.Id, 1, 1);
+            Assert.AreEqual(glucoseMeter.Name, glucoseResults.Single().Device.Name);
+            Assert.AreEqual(pressureMonitor.Name, pressureResults.Single().Device.Name);
             Assert.AreEqual(cholesterolMeter.Id, (await context.CholesterolMeasurements.Include(reading => reading.Device).SingleAsync()).Device.Id);
 
             await AssertForeignKeyViolationAsync(

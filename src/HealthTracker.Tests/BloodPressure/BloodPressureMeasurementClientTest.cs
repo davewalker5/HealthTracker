@@ -71,6 +71,22 @@ namespace HealthTracker.Tests.BloodPressure
             Assert.AreEqual(measurement.Diastolic, added.Diastolic);
         }
 
+        /// <summary>Verifies that the device-aware requests send a selected ID or an explicit null.</summary>
+        [TestMethod]
+        public async Task SendsOptionalDeviceLinkAsync()
+        {
+            _httpClient.AddResponse("{}");
+            _httpClient.AddResponse("{}");
+
+            await _client.AddAsync(1, null, 120, 80, 12);
+            await _client.UpdateAsync(3, 1, null, 120, 80, null);
+
+            using var add = JsonDocument.Parse(await _httpClient.Requests[0].Content.ReadAsStringAsync());
+            using var update = JsonDocument.Parse(await _httpClient.Requests[1].Content.ReadAsStringAsync());
+            Assert.AreEqual(12, add.RootElement.GetProperty("DeviceId").GetInt32());
+            Assert.AreEqual(JsonValueKind.Null, update.RootElement.GetProperty("DeviceId").ValueKind);
+        }
+
         [TestMethod]
         public async Task UpdateTest()
         {

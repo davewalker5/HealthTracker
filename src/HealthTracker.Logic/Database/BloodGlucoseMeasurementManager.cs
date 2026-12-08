@@ -21,6 +21,7 @@ namespace HealthTracker.Logic.Database
         /// <returns></returns>
         public async Task<List<BloodGlucoseMeasurement>> ListAsync(Expression<Func<BloodGlucoseMeasurement, bool>> predicate, int pageNumber, int pageSize)
             => await Context.BloodGlucoseMeasurements
+                            .Include(reading => reading.Device)
                             .Where(predicate)
                             .OrderBy(x => x.Date)
                             .Skip((pageNumber - 1) * pageSize)

@@ -21,6 +21,7 @@ namespace HealthTracker.Logic.Database
         /// <returns></returns>
         public async Task<List<BloodPressureMeasurement>> ListAsync(Expression<Func<BloodPressureMeasurement, bool>> predicate, int pageNumber, int pageSize)
             => await Context.BloodPressureMeasurements
+                            .Include(reading => reading.Device)
                             .Where(predicate)
                             .OrderBy(x => x.Date)
                             .Skip((pageNumber - 1) * pageSize)
@@ -66,7 +67,31 @@ namespace HealthTracker.Logic.Database
         /// <param name="systolic"></param>
         /// <param name="diastolic"></param>
         /// <returns></returns>
-        public async Task<BloodPressureMeasurement> UpdateAsync(int id, int personId, DateTime date, int systolic, int diastolic)
+        public Task<BloodPressureMeasurement> UpdateAsync(int id, int personId, DateTime date, int systolic, int diastolic)
+            => UpdateAsync(id, personId, date, systolic, diastolic, null, updateDevice: false);
+
+        /// <summary>Updates a blood pressure measurement and its optional device link.</summary>
+        /// <param name="id">The measurement ID.</param>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="systolic">The systolic reading.</param>
+        /// <param name="diastolic">The diastolic reading.</param>
+        /// <param name="deviceId">The device ID, or null to remove the device link.</param>
+        /// <returns>The updated measurement.</returns>
+        public Task<BloodPressureMeasurement> UpdateAsync(int id, int personId, DateTime date, int systolic, int diastolic, int? deviceId)
+            => UpdateAsync(id, personId, date, systolic, diastolic, deviceId, updateDevice: true);
+
+        /// <summary>Saves the changes to an existing blood pressure measurement.</summary>
+        /// <param name="id">The measurement ID.</param>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="systolic">The systolic reading.</param>
+        /// <param name="diastolic">The diastolic reading.</param>
+        /// <param name="deviceId">The optional device ID.</param>
+        /// <param name="updateDevice">Whether to replace the device link.</param>
+        /// <returns>The updated measurement.</returns>
+        private async Task<BloodPressureMeasurement> UpdateAsync(
+            int id, int personId, DateTime date, int systolic, int diastolic, int? deviceId, bool updateDevice)
         {
             Factory.Logger.LogMessage(Severity.Info, $"Updating blood pressure measurement with ID {id}: Person ID {personId}, {date.ToShortDateString()}, {systolic}/{diastolic}");
 
@@ -80,6 +105,11 @@ namespace HealthTracker.Logic.Database
                 measurement.Date = date;
                 measurement.Systolic = systolic;
                 measurement.Diastolic = diastolic;
+                if (updateDevice)
+                {
+                    measurement.DeviceId = deviceId;
+                }
+
                 await Context.SaveChangesAsync();
             }
 
