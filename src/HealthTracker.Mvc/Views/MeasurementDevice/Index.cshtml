@@ -1,0 +1,135 @@
+@using HealthTracker.Enumerations.Enumerations
+@model MeasurementDeviceListViewModel
+
+@{
+    ViewData["Title"] = "Measurement Devices";
+    var deviceTypes = Html.GetEnumSelectList<MeasurementDeviceType>().ToList();
+    var deviceTypeNames = deviceTypes.ToDictionary(option => option.Value, option => option.Text);
+}
+
+<div class="container-fluid">
+    <h1 class="h5 text-center font-weight-bold">Measurement Devices</h1>
+
+    @if (TempData["MeasurementDeviceMessage"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+    @if (TempData["MeasurementDeviceError"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    <form asp-action="Index" method="get" class="form-row align-items-end mb-3">
+        <input type="hidden" name="search" value="true" />
+        <div class="col-sm-4 col-md-3 mb-2">
+            <label asp-for="ManufacturerId">Manufacturer</label>
+            <select asp-for="ManufacturerId" asp-items="Model.Manufacturers" class="form-control">
+                <option value="">All manufacturers</option>
+            </select>
+            <span asp-validation-for="ManufacturerId" class="text-danger"></span>
+        </div>
+        <div class="col-sm-4 col-md-3 mb-2">
+            <label asp-for="DeviceType">Device type</label>
+            <select asp-for="DeviceType" asp-items="deviceTypes" class="form-control">
+                <option value="">All device types</option>
+            </select>
+            <span asp-validation-for="DeviceType" class="text-danger"></span>
+        </div>
+        <div class="col-auto mb-2">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a class="btn btn-primary ml-1" asp-action="Edit" asp-route-id="0">Add</a>
+        </div>
+    </form>
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+    @if (Model.HasNoMatchingResults)
+    {
+        <p>No matching measurement devices.</p>
+    }
+    else if (Model.Entities != null)
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <colgroup>
+                    <col span="5" />
+                    <col span="2" style="width: 1%" />
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Manufacturer</th>
+                        <th scope="col">Device type</th>
+                        <th scope="col">Model</th>
+                        <th scope="col">Serial number</th>
+                        <th scope="col"><span class="sr-only">Edit</span></th>
+                        <th scope="col"><span class="sr-only">Delete</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var device in Model.Entities)
+                    {
+                        <tr>
+                            <td class="align-middle">@device.Name</td>
+                            <td class="align-middle">@device.Manufacturer?.Name</td>
+                            <td class="align-middle">@deviceTypeNames.GetValueOrDefault(((int)device.DeviceType).ToString(), device.DeviceType.ToString())</td>
+                            <td class="align-middle">@device.Model</td>
+                            <td class="align-middle">@device.SerialNumber</td>
+                            <td class="align-middle text-right text-nowrap px-1">
+                                <a class="btn btn-lg" asp-action="Edit" asp-route-id="@device.Id" aria-label="Edit @device.Name">
+                                    <i class="fas fa-edit" aria-hidden="true"></i>
+                                </a>
+                            </td>
+                            <td class="align-middle text-right text-nowrap px-1">
+                                <form asp-action="Delete" asp-route-manufacturerId="@Model.ManufacturerId"
+                                      asp-route-deviceType="@Model.DeviceType" asp-route-pageNumber="@Model.PageNumber"
+                                      method="post" class="measurement-device-delete-form">
+                                    <input type="hidden" name="id" value="@device.Id" />
+                                    <button type="submit" class="btn btn-lg" aria-label="Delete @device.Name">
+                                        <i class="fas fa-trash" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <hr />
+    <div class="text-right">
+        @if (Model.PreviousEnabled)
+        {
+            <a class="btn btn-secondary" asp-action="Index" asp-route-search="true"
+               asp-route-manufacturerId="@Model.ManufacturerId" asp-route-deviceType="@Model.DeviceType"
+               asp-route-pageNumber="@(Model.PageNumber - 1)">Previous</a>
+        }
+        else
+        {
+            <button type="button" class="btn btn-secondary" disabled>Previous</button>
+        }
+        @if (Model.NextEnabled)
+        {
+            <a class="btn btn-primary" asp-action="Index" asp-route-search="true"
+               asp-route-manufacturerId="@Model.ManufacturerId" asp-route-deviceType="@Model.DeviceType"
+               asp-route-pageNumber="@(Model.PageNumber + 1)">Next</a>
+        }
+        else
+        {
+            <button type="button" class="btn btn-primary" disabled>Next</button>
+        }
+    </div>
+</div>
+
+<script>
+    $(".measurement-device-delete-form").on("submit", function (event) {
+        event.preventDefault();
+        const form = this;
+        $.confirm({
+            text: "Delete this measurement device?",
+            confirm: function () { form.submit(); },
+            confirmButton: "Yes",
+            cancelButton: "No"
+        });
+    });
+</script>
