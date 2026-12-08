@@ -63,6 +63,7 @@ namespace HealthTracker.Mvc
             services.AddSingleton<IBeverageConsumptionMeasurementClient, BeverageConsumptionMeasurementClient>();
             services.AddSingleton<IFoodSourceClient, FoodSourceClient>();
             services.AddSingleton<IManufacturerClient, ManufacturerClient>();
+            services.AddSingleton<IMeasurementDeviceClient, MeasurementDeviceClient>();
             services.AddSingleton<IFoodCategoryClient, FoodCategoryClient>();
             services.AddSingleton<INutritionalValueClient, NutritionalValueClient>();
             services.AddSingleton<IFoodItemClient, FoodItemClient>();
