@@ -203,7 +203,7 @@ def main():
         "-n", "--name", required=True, help="Name of the person in Health Tracker"
     )
     parser.add_argument(
-        "-m", "--manufacturer", default="Hilo", help="Registered manufacturer"
+        "-m", "--manufacturer", default="AKTIIA", help="Registered manufacturer"
     )
     parser.add_argument(
         "-bdn", "--band-device-name", default="Hilo Band", help="Registered device name"
