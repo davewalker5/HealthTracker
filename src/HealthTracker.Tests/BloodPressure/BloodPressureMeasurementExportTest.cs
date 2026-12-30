@@ -94,7 +94,7 @@ namespace HealthTracker.Tests.BloodPressure
 
             var records = File.ReadAllLines(_filePath);
             Assert.AreEqual(2, records.Length);
-            Assert.IsTrue(records[1].EndsWith("\"\",\"\",\"\",\"\"", StringComparison.Ordinal));
+            Assert.IsTrue(records[1].EndsWith("\"\",\"\",\"\",\"\",\"\"", StringComparison.Ordinal));
 
             var exportable = ExportableBloodPressureMeasurement.FromCsv(records[1]);
             Assert.AreEqual(_person.Id, exportable.PersonId);
@@ -119,6 +119,7 @@ namespace HealthTracker.Tests.BloodPressure
             };
             context.MeasurementDevices.Add(device);
             _measurement.DeviceId = device.Id;
+            _measurement.Pulse = 72;
             await context.BloodPressureMeasurements.AddAsync(_measurement);
             await context.SaveChangesAsync();
             context.ChangeTracker.Clear();
@@ -140,11 +141,11 @@ namespace HealthTracker.Tests.BloodPressure
             using var csv = new TextFieldParser(_filePath);
             csv.SetDelimiters(",");
             CollectionAssert.AreEqual(
-                new[] { "Manufacturer", "Device Name", "Device Model", "Serial Number" },
-                csv.ReadFields()[^4..]);
+                new[] { "Manufacturer", "Device Name", "Device Model", "Serial Number", "Pulse" },
+                csv.ReadFields()[^5..]);
             CollectionAssert.AreEqual(
-                new[] { "Acme, Ltd", "Acme \"Pro\"", "Model A", "SN-123" },
-                csv.ReadFields()[^4..]);
+                new[] { "Acme, Ltd", "Acme \"Pro\"", "Model A", "SN-123", "72" },
+                csv.ReadFields()[^5..]);
 
             var exportable = ExportableBloodPressureMeasurement.FromCsv(records[1]);
             Assert.AreEqual(_person.Id, exportable.PersonId);
@@ -152,6 +153,7 @@ namespace HealthTracker.Tests.BloodPressure
             Assert.AreEqual(_measurement.Date, exportable.Date);
             Assert.AreEqual(_measurement.Systolic, exportable.Systolic);
             Assert.AreEqual(_measurement.Diastolic, exportable.Diastolic);
+            Assert.AreEqual(_measurement.Pulse, exportable.Pulse);
         }
     }
 }

@@ -87,6 +87,23 @@ namespace HealthTracker.Tests.BloodPressure
         }
 
         [TestMethod]
+        public async Task UpdatesOptionalPulseAsync()
+        {
+            var manager = _factory.BloodPressureMeasurements;
+            await manager.UpdateAsync(_measurementId, _personId, MeasurementDate, Systolic, Diastolic, null, 72);
+            await manager.UpdateAsync(_measurementId, _personId, UpdatedMeasurementDate, UpdatedSystolic, UpdatedDiastolic, null);
+
+            _factory.Context.ChangeTracker.Clear();
+            var readings = await manager.ListAsync(reading => reading.Id == _measurementId, 1, 1);
+            Assert.AreEqual(72, readings.Single().Pulse);
+
+            await manager.UpdateAsync(_measurementId, _personId, UpdatedMeasurementDate, UpdatedSystolic, UpdatedDiastolic, null, null);
+            _factory.Context.ChangeTracker.Clear();
+            readings = await manager.ListAsync(reading => reading.Id == _measurementId, 1, 1);
+            Assert.IsNull(readings.Single().Pulse);
+        }
+
+        [TestMethod]
         public async Task DeleteTest()
         {
             await _factory.BloodPressureMeasurements.DeleteAsync(_measurementId);

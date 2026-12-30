@@ -1,0 +1,2 @@
+Person ID,Name,Date,Meal Id,Meal,Source,Quantity,Calories,Fat,Saturated Fat,Protein,Carbohydrates,Sugar,Fibre
+"1","Example Person","01-Jan-2026 12:00:00","1","Example Meal","Example Source","1","500","20","5","25","60","10","8"

@@ -41,7 +41,8 @@ namespace HealthTracker.Api.Services
                     bloodPressureImporter,
                     _settings.OmronDateColumnTitle,
                     _settings.OmronSystolicColumnTitle,
-                    _settings.OmronDiastolicColumnTitle);
+                    _settings.OmronDiastolicColumnTitle,
+                    _settings.OmronPulseColumnTitle);
                 await importer.ImportAsync(item.Content, item.PersonId);
             }
             else

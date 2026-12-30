@@ -28,6 +28,7 @@ namespace HealthTracker.DataExchange.Import
             ValidateDevice(measurement, recordCount);
             ValidateField<int>(x => x > 0, measurement.Systolic, "Systolic", recordCount);
             ValidateField<int>(x => x > 0, measurement.Diastolic, "Diastolic", recordCount);
+            ValidateField<int?>(x => x == null || x > 0, measurement.Pulse, "Pulse", recordCount);
         }
 
         /// <summary>
@@ -41,6 +42,7 @@ namespace HealthTracker.DataExchange.Import
                 measurement.Date,
                 measurement.Systolic,
                 measurement.Diastolic,
-                GetDeviceId(measurement));
+                GetDeviceId(measurement),
+                measurement.Pulse);
     }
 }

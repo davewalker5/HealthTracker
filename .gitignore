@@ -413,6 +413,8 @@ coverage/
 TestResults/
 reports/exported/
 reports/venv/
+/tools/venv/
+/tools/src/*.egg-info/
 payload.json
 *.nbconvert.ipynb
 Temp/

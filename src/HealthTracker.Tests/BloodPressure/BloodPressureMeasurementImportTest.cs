@@ -85,6 +85,19 @@ namespace HealthTracker.Tests.BloodPressure
             Assert.AreEqual(_measurement.PersonId, measurements[0].PersonId);
             Assert.AreEqual(_measurement.Systolic, measurements[0].Systolic);
             Assert.AreEqual(_measurement.Diastolic, measurements[0].Diastolic);
+            Assert.IsNull(measurements[0].Pulse);
+        }
+
+        [TestMethod]
+        public async Task ImportsPulseWithoutDeviceDetailsAsync()
+        {
+            var record = $@"""{_person.Id}"",""{_person.Name}"",""{_measurement.Date:dd-MMM-yyyy HH:mm:ss}"",""120"",""80"",""Optimal"","""","""","""","""",""72""";
+
+            await _importer.ImportAsync(["", record]);
+
+            var readings = await _factory.BloodPressureMeasurements.ListAsync(x => true, 1, int.MaxValue);
+            Assert.AreEqual(72, readings.Single().Pulse);
+            Assert.IsNull(readings.Single().DeviceId);
         }
 
         [TestMethod]

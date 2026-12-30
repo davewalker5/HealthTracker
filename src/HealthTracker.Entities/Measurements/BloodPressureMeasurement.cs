@@ -23,6 +23,10 @@ namespace HealthTracker.Entities.Measurements
         [Range(1, int.MaxValue, ErrorMessage = "{0} must be >= {1}")]
         public int Diastolic { get; set; }
 
+        [Display(Name = "Pulse (bpm)")]
+        [Range(1, int.MaxValue, ErrorMessage = "{0} must be >= {1}")]
+        public int? Pulse { get; set; }
+
         [NotMapped]
         public string Assessment { get; set; }
     }

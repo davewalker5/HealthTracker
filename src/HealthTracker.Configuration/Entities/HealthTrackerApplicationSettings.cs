@@ -20,6 +20,7 @@ namespace HealthTracker.Configuration.Entities
         public string OmronDateColumnTitle { get; set; }
         public string OmronSystolicColumnTitle { get; set; }
         public string OmronDiastolicColumnTitle { get; set; }
+        public string OmronPulseColumnTitle { get; set; } = "Pulse (bpm)";
         public int MedicationOrderLeadTimeDays { get; set; }
         public int MedicationDaysRemainingWarningDays { get; set; }
         public int MedicationDaysRemainingCriticalDays { get; set; }
