@@ -11,6 +11,7 @@ namespace HealthTracker.DataExchange.Import
         private readonly string _dateColumnTitle;
         private readonly string _systolicColumnTitle;
         private readonly string _diastolicColumnTitle;
+        private readonly string _pulseColumnTitle;
         private readonly IHealthTrackerFactory _factory;
         private readonly IBloodPressureMeasurementImporter _importer;
 
@@ -19,11 +20,13 @@ namespace HealthTracker.DataExchange.Import
             IBloodPressureMeasurementImporter importer,
             string dateColumnTitle,
             string systolicColumnTitle,
-            string diastolicColumnTitle)
+            string diastolicColumnTitle,
+            string pulseColumnTitle = "Pulse (bpm)")
         {
             _dateColumnTitle = dateColumnTitle;
             _systolicColumnTitle = systolicColumnTitle;
             _diastolicColumnTitle = diastolicColumnTitle;
+            _pulseColumnTitle = pulseColumnTitle;
             _factory = factory;
             _importer = importer;
         }
@@ -77,6 +80,7 @@ namespace HealthTracker.DataExchange.Import
                     var dateColumn = FindColumn(columns, _dateColumnTitle);
                     var systolicColumn = FindColumn(columns, _systolicColumnTitle);
                     var diastolicColumn = FindColumn(columns, _diastolicColumnTitle);
+                    var pulseColumn = FindColumn(columns, _pulseColumnTitle);
                     if (dateColumn == null || systolicColumn == null || diastolicColumn == null)
                     {
                         throw new FormatException("The spreadsheet must contain date, systolic and diastolic columns");
@@ -92,8 +96,9 @@ namespace HealthTracker.DataExchange.Import
                         var date = ExtractMeasurementDate(row.Cell(dateColumn.Value).Value.ToString());
                         var systolic = row.Cell(systolicColumn.Value).GetString();
                         var diastolic = row.Cell(diastolicColumn.Value).GetString();
+                        var pulse = pulseColumn.HasValue ? row.Cell(pulseColumn.Value).GetString() : "";
                         string[] fields = [person.Id.ToString(), person.Name, date.ToString(ExportableEntityBase.TimestampFormat),
-                            systolic, diastolic, "", .. deviceColumns.Select(column => column.HasValue ? row.Cell(column.Value).GetString() : "")];
+                            systolic, diastolic, "", .. deviceColumns.Select(column => column.HasValue ? row.Cell(column.Value).GetString() : ""), pulse];
                         var record = string.Join(",", fields.Select(field => $"\"{field.Replace("\"", "\"\"")}\""));
                         records.Add(record);
                     } 

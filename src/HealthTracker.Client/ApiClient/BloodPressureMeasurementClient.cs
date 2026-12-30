@@ -76,16 +76,26 @@ namespace HealthTracker.Client.ApiClient
             return measurement;
         }
 
-        /// <summary>Adds a blood pressure measurement with an optional device.</summary>
+        /// <summary>Adds a blood pressure measurement with an optional device and pulse.</summary>
         /// <param name="personId">The person ID.</param>
         /// <param name="date">The measurement timestamp.</param>
         /// <param name="systolic">The systolic reading.</param>
         /// <param name="diastolic">The diastolic reading.</param>
         /// <param name="deviceId">The optional blood pressure device ID.</param>
+        /// <param name="pulse">The optional pulse in beats per minute.</param>
         /// <returns>The new measurement.</returns>
-        public async Task<BloodPressureMeasurement> AddAsync(int personId, DateTime? date, int systolic, int diastolic, int? deviceId)
+        public async Task<BloodPressureMeasurement> AddAsync(
+            int personId, DateTime? date, int systolic, int diastolic, int? deviceId, int? pulse = null)
         {
-            var data = Serialize(new { PersonId = personId, Date = date ?? DateTime.Now, Systolic = systolic, Diastolic = diastolic, DeviceId = deviceId });
+            var data = Serialize(new
+            {
+                PersonId = personId,
+                Date = date ?? DateTime.Now,
+                Systolic = systolic,
+                Diastolic = diastolic,
+                DeviceId = deviceId,
+                Pulse = pulse
+            });
             return Deserialize<BloodPressureMeasurement>(await SendIndirectAsync(RouteKey, data, HttpMethod.Post));
         }
 
@@ -100,6 +110,31 @@ namespace HealthTracker.Client.ApiClient
         public async Task<BloodPressureMeasurement> UpdateAsync(int id, int personId, DateTime? date, int systolic, int diastolic, int? deviceId)
         {
             var data = Serialize(new { Id = id, PersonId = personId, Date = date ?? DateTime.Now, Systolic = systolic, Diastolic = diastolic, DeviceId = deviceId });
+            return Deserialize<BloodPressureMeasurement>(await SendIndirectAsync(RouteKey, data, HttpMethod.Put));
+        }
+
+        /// <summary>Updates a blood pressure measurement, including its device and pulse.</summary>
+        /// <param name="id">The measurement ID.</param>
+        /// <param name="personId">The person ID.</param>
+        /// <param name="date">The measurement timestamp.</param>
+        /// <param name="systolic">The systolic reading.</param>
+        /// <param name="diastolic">The diastolic reading.</param>
+        /// <param name="deviceId">The new device ID, or null to remove the link.</param>
+        /// <param name="pulse">The new pulse in beats per minute, or null to clear it.</param>
+        /// <returns>The updated measurement.</returns>
+        public async Task<BloodPressureMeasurement> UpdateAsync(
+            int id, int personId, DateTime? date, int systolic, int diastolic, int? deviceId, int? pulse)
+        {
+            var data = Serialize(new
+            {
+                Id = id,
+                PersonId = personId,
+                Date = date ?? DateTime.Now,
+                Systolic = systolic,
+                Diastolic = diastolic,
+                DeviceId = deviceId,
+                Pulse = pulse
+            });
             return Deserialize<BloodPressureMeasurement>(await SendIndirectAsync(RouteKey, data, HttpMethod.Put));
         }
 

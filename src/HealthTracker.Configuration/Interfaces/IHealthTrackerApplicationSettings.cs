@@ -18,6 +18,7 @@ namespace HealthTracker.Configuration.Interfaces
         string OmronDateColumnTitle { get; set; }
         string OmronSystolicColumnTitle { get; set; }
         string OmronDiastolicColumnTitle { get; set; }
+        string OmronPulseColumnTitle { get; set; }
         int MedicationOrderLeadTimeDays { get; set; }
         int MedicationDaysRemainingWarningDays { get; set; }
         int MedicationDaysRemainingCriticalDays { get; set; }

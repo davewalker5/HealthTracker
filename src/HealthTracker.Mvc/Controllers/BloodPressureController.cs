@@ -171,7 +171,12 @@ namespace HealthTracker.Mvc.Controllers
                 try
                 {
                     measurement = await _measurementClient.AddAsync(
-                        personId, timestamp, model.Measurement.Systolic, model.Measurement.Diastolic, model.Measurement.DeviceId);
+                        personId,
+                        timestamp,
+                        model.Measurement.Systolic,
+                        model.Measurement.Diastolic,
+                        model.Measurement.DeviceId,
+                        model.Measurement.Pulse);
                 }
                 catch (HealthTrackerApiRequestException ex)
                 {
@@ -253,7 +258,8 @@ namespace HealthTracker.Mvc.Controllers
                         timestamp,
                         model.Measurement.Systolic,
                         model.Measurement.Diastolic,
-                        model.Measurement.DeviceId);
+                        model.Measurement.DeviceId,
+                        model.Measurement.Pulse);
                 }
                 catch (HealthTrackerApiRequestException ex)
                 {

@@ -46,6 +46,15 @@
     </div>
     <div class="row mt-3">
         <div class="col">
+            <label asp-for="Measurement.Pulse" class="font-weight-bold"></label>
+        </div>
+        <div class="col">
+            <input asp-for="Measurement.Pulse" class="form-control" type="number" min="1" step="1" />
+            <span asp-validation-for="Measurement.Pulse" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col">
             <label asp-for="Measurement.DeviceId" class="font-weight-bold">Device</label>
         </div>
         <div class="col">

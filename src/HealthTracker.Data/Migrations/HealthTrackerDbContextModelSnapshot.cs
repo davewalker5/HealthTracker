@@ -711,6 +711,10 @@ namespace HealthTracker.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("person_id");
 
+                    b.Property<int?>("Pulse")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("pulse");
+
                     b.Property<int>("Systolic")
                         .HasColumnType("INTEGER")
                         .HasColumnName("systolic");

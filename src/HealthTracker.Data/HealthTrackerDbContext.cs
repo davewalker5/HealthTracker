@@ -102,6 +102,7 @@ namespace HealthTracker.Data
                 entity.Property(e => e.Date).IsRequired().HasColumnName("date").HasColumnType("DATETIME");
                 entity.Property(e => e.Systolic).IsRequired().HasColumnName("systolic");
                 entity.Property(e => e.Diastolic).IsRequired().HasColumnName("diastolic");
+                entity.Property(e => e.Pulse).HasColumnName("pulse");
 
                 entity.Property(e => e.DeviceId).HasColumnName("device_id");
 

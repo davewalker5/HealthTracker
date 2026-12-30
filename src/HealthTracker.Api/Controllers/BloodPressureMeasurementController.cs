@@ -84,7 +84,8 @@ namespace HealthTracker.Api.Controllers
                 template.Date,
                 template.Systolic,
                 template.Diastolic,
-                template.DeviceId
+                template.DeviceId,
+                template.Pulse
             );
 
             // Assess the measurement so the assessment is returned with it
@@ -106,11 +107,16 @@ namespace HealthTracker.Api.Controllers
                 return BadRequest(new { message = "Select a registered blood pressure measurement device." });
             }
 
-            var measurement = template.DeviceIdSpecified
-                ? await _factory.BloodPressureMeasurements.UpdateAsync(
-                    template.Id, template.PersonId, template.Date, template.Systolic, template.Diastolic, template.DeviceId)
-                : await _factory.BloodPressureMeasurements.UpdateAsync(
-                    template.Id, template.PersonId, template.Date, template.Systolic, template.Diastolic);
+            var measurement = await _factory.BloodPressureMeasurements.UpdateAsync(
+                template.Id,
+                template.PersonId,
+                template.Date,
+                template.Systolic,
+                template.Diastolic,
+                template.DeviceId,
+                template.Pulse,
+                updateDevice: template.DeviceIdSpecified,
+                updatePulse: template.PulseSpecified);
 
             if (measurement == null)
             {

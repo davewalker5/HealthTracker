@@ -41,6 +41,25 @@ namespace HealthTracker.Tests.BloodPressure
             Assert.AreEqual(_secondMeasurement.Date, average.Date);
             Assert.AreEqual(expectedAverageSystolic, average.Systolic);
             Assert.AreEqual(expectedAverageDiastolic, average.Diastolic);
+            Assert.IsNull(average.Pulse);
+        }
+
+        [TestMethod]
+        public async Task PulseAveragesUseOnlyRecordedValuesAsync()
+        {
+            var date = new DateTime(2026, 1, 1);
+            var manager = _factory.BloodPressureMeasurements;
+            await manager.AddAsync(_personId, date.AddHours(8), 120, 80, pulse: 70);
+            await manager.AddAsync(_personId, date.AddHours(9), 120, 80);
+            await manager.AddAsync(_personId, date.AddHours(10), 120, 80, pulse: 73);
+            await manager.AddAsync(_personId, date.AddDays(1), 120, 80);
+
+            var average = await _factory.BloodPressureCalculator.AverageAsync(_personId, date, date.AddDays(2));
+            var daily = await _factory.BloodPressureCalculator.DailyAverageAsync(_personId, date, date.AddDays(2));
+
+            Assert.AreEqual(72, average.Pulse);
+            Assert.AreEqual(72, daily[0].Pulse);
+            Assert.IsNull(daily[1].Pulse);
         }
 
         [TestMethod]

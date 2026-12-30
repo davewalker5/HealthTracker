@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "healthtracker-tools"
+version = "1.54.0.0"
+description = "Command-line tools for HealthTracker"
+requires-python = ">=3.14"
+dependencies = [
+  "pdfplumber"
+]
+
+[project.optional-dependencies]
+dev = [
+  "ruff>=0.11,<1",
+  "blank-line-after-blocks"
+]
+
+[project.scripts]
+hilo-to-csv = "hilo.hilo_to_csv:main"
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+indent-width = 4
+
+[tool.ruff.lint]
+select = [
+    "E",     # PEP 8 errors
+    "W",     # PEP 8 warnings
+    "D",     # Docstring conventions
+    "N",     # PEP 8 naming conventions
+    "F",     # Pyflakes
+    "I",     # Import organisation
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 88
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+docstring-code-format = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["hilo"]

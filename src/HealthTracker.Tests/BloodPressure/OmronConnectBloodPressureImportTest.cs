@@ -21,6 +21,7 @@ namespace HealthTracker.Tests.BloodPressure
         private DateTime MeasurementDate = new(2024, 11, 22, 0, 0, 0);
         private const int Systolic = 111;
         private const int Diastolic = 69;
+        private const int Pulse = 86;
 
         private IHealthTrackerFactory _factory;
         private IOmronConnectBloodPressureImporter _importer;
@@ -51,6 +52,7 @@ namespace HealthTracker.Tests.BloodPressure
             Assert.AreEqual(MeasurementDate, measurements.First().Date);
             Assert.AreEqual(Systolic, measurements.First().Systolic);
             Assert.AreEqual(Diastolic, measurements.First().Diastolic);
+            Assert.AreEqual(Pulse, measurements.First().Pulse);
         }
 
         [TestMethod]
@@ -64,6 +66,7 @@ namespace HealthTracker.Tests.BloodPressure
             Assert.AreEqual(MeasurementDate, measurements.First().Date);
             Assert.AreEqual(Systolic, measurements.First().Systolic);
             Assert.AreEqual(Diastolic, measurements.First().Diastolic);
+            Assert.AreEqual(Pulse, measurements.First().Pulse);
         }
     }
 }

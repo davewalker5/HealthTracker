@@ -30,6 +30,7 @@ namespace HealthTracker.DataExchange.Extensions
                 Date = measurement.Date,
                 Systolic = measurement.Systolic,
                 Diastolic = measurement.Diastolic,
+                Pulse = measurement.Pulse,
                 Assessment = measurement.Assessment,
                 Manufacturer = device?.Manufacturer?.Name,
                 DeviceName = device?.Name,
@@ -72,6 +73,7 @@ namespace HealthTracker.DataExchange.Extensions
                     Date = exportable.Date,
                     Systolic = exportable.Systolic,
                     Diastolic = exportable.Diastolic,
+                    Pulse = exportable.Pulse,
                     Assessment = exportable.Assessment
               };
 

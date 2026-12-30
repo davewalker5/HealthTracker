@@ -1,0 +1,2 @@
+Person ID,Name,Date,ActivityType,Duration,Distance,Calories,MinimumHeartRate,MaximumHeartRate
+"1","Example Person","01-Jan-2026 09:00:00","Cycling","00:30:00","10","250","90","140"

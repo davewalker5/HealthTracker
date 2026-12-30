@@ -29,7 +29,8 @@ namespace HealthTracker.Logic.Calculations
                     PersonId = personId,
                     Date = to,
                     Systolic = (int)Math.Round(measurements.Select(x => x.Systolic).Average(), 0, MidpointRounding.AwayFromZero),
-                    Diastolic = (int)Math.Round(measurements.Select(x => x.Diastolic).Average(), 0, MidpointRounding.AwayFromZero)
+                    Diastolic = (int)Math.Round(measurements.Select(x => x.Diastolic).Average(), 0, MidpointRounding.AwayFromZero),
+                    Pulse = AveragePulse(measurements)
                 };
             }
 
@@ -67,7 +68,8 @@ namespace HealthTracker.Logic.Calculations
                         PersonId = personId,
                         Date = date,
                         Systolic = (int)Math.Round(dailyReadings.Select(x => x.Systolic).Average(), 0, MidpointRounding.AwayFromZero),
-                        Diastolic = (int)Math.Round(dailyReadings.Select(x => x.Diastolic).Average(), 0, MidpointRounding.AwayFromZero)
+                        Diastolic = (int)Math.Round(dailyReadings.Select(x => x.Diastolic).Average(), 0, MidpointRounding.AwayFromZero),
+                        Pulse = AveragePulse(dailyReadings)
                     };
 
                     // Add the daily average to the collection
@@ -76,6 +78,15 @@ namespace HealthTracker.Logic.Calculations
             }
 
             return averages;
+        }
+
+        /// <summary>Averages the readings with a recorded pulse.</summary>
+        /// <param name="measurements">The readings to average.</param>
+        /// <returns>The rounded average, or null if pulse was never recorded.</returns>
+        private static int? AveragePulse(IEnumerable<BloodPressureMeasurement> measurements)
+        {
+            var average = measurements.Average(reading => reading.Pulse);
+            return average.HasValue ? (int)Math.Round(average.Value, 0, MidpointRounding.AwayFromZero) : null;
         }
     }
 }

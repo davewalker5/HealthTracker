@@ -85,6 +85,24 @@ namespace HealthTracker.Tests.BloodPressure
             using var update = JsonDocument.Parse(await _httpClient.Requests[1].Content.ReadAsStringAsync());
             Assert.AreEqual(12, add.RootElement.GetProperty("DeviceId").GetInt32());
             Assert.AreEqual(JsonValueKind.Null, update.RootElement.GetProperty("DeviceId").ValueKind);
+            Assert.IsFalse(update.RootElement.TryGetProperty("Pulse", out _));
+        }
+
+        [TestMethod]
+        public async Task SendsPulseAndCanClearItAsync()
+        {
+            _httpClient.AddResponse("{\"pulse\":72}");
+            _httpClient.AddResponse("{\"pulse\":null}");
+
+            var added = await _client.AddAsync(1, null, 120, 80, null, 72);
+            var updated = await _client.UpdateAsync(3, 1, null, 120, 80, null, null);
+
+            using var add = JsonDocument.Parse(await _httpClient.Requests[0].Content.ReadAsStringAsync());
+            using var update = JsonDocument.Parse(await _httpClient.Requests[1].Content.ReadAsStringAsync());
+            Assert.AreEqual(72, add.RootElement.GetProperty("Pulse").GetInt32());
+            Assert.AreEqual(72, added.Pulse);
+            Assert.AreEqual(JsonValueKind.Null, update.RootElement.GetProperty("Pulse").ValueKind);
+            Assert.IsNull(updated.Pulse);
         }
 
         [TestMethod]

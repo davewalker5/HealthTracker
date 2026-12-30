@@ -51,6 +51,7 @@ namespace HealthTracker.Tests.MeasurementDeviceLinks
             Assert.AreEqual(5.4m, glucose.Level);
             Assert.AreEqual(120, pressure.Systolic);
             Assert.AreEqual(80, pressure.Diastolic);
+            Assert.IsNull(pressure.Pulse);
             Assert.AreEqual(4.7m, cholesterol.Total);
             Assert.IsNull(glucose.DeviceId);
             Assert.IsNull(pressure.DeviceId);
@@ -58,6 +59,7 @@ namespace HealthTracker.Tests.MeasurementDeviceLinks
 
             glucose.DeviceId = glucoseMeter.Id;
             pressure.DeviceId = pressureMonitor.Id;
+            pressure.Pulse = 72;
             cholesterol.DeviceId = cholesterolMeter.Id;
             await context.SaveChangesAsync();
             context.ChangeTracker.Clear();
@@ -67,6 +69,7 @@ namespace HealthTracker.Tests.MeasurementDeviceLinks
             var pressureResults = await factory.BloodPressureMeasurements.ListAsync(reading => reading.Id == pressure.Id, 1, 1);
             Assert.AreEqual(glucoseMeter.Name, glucoseResults.Single().Device.Name);
             Assert.AreEqual(pressureMonitor.Name, pressureResults.Single().Device.Name);
+            Assert.AreEqual(72, pressureResults.Single().Pulse);
             Assert.AreEqual(cholesterolMeter.Id, (await context.CholesterolMeasurements.Include(reading => reading.Device).SingleAsync()).Device.Id);
 
             await AssertForeignKeyViolationAsync(
